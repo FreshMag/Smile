@@ -1,0 +1,125 @@
+<Application x:Class="SmileModManager.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Giallo" Color="#FFC72C" />
+    <SolidColorBrush x:Key="GialloScuro" Color="#F0B000" />
+    <SolidColorBrush x:Key="Inchiostro" Color="#2A2118" />
+    <SolidColorBrush x:Key="Grigio" Color="#655D55" />
+    <SolidColorBrush x:Key="Fumo" Color="#EDF1F0" />
+    <SolidColorBrush x:Key="Alga" Color="#0F7173" />
+    <SolidColorBrush x:Key="AlgaScura" Color="#0A5658" />
+    <SolidColorBrush x:Key="Anguria" Color="#C4203A" />
+    <FontFamily x:Key="Titoli">Bahnschrift, Segoe UI</FontFamily>
+
+    <Style x:Key="Fuoco">
+      <Setter Property="Control.Template">
+        <Setter.Value>
+          <ControlTemplate><Rectangle Margin="-3" RadiusX="10" RadiusY="10" Stroke="{StaticResource Inchiostro}" StrokeThickness="2" /></ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="H1" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource Titoli}" />
+      <Setter Property="FontSize" Value="34" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="H2" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource Titoli}" />
+      <Setter Property="FontSize" Value="19" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Testo" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="14.5" />
+      <Setter Property="LineHeight" Value="22" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="MaxWidth" Value="620" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style x:Key="Nota" TargetType="TextBlock" BasedOn="{StaticResource Testo}">
+      <Setter Property="FontSize" Value="13.5" />
+      <Setter Property="LineHeight" Value="20" />
+      <Setter Property="Foreground" Value="{StaticResource Grigio}" />
+    </Style>
+
+    <!-- Azione principale: pieno. Azione normale: fumo. Azione che toglie qualcosa: rosso. -->
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="{StaticResource Fumo}" />
+      <Setter Property="Foreground" Value="{StaticResource Inchiostro}" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="16,9" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Fuoco}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border x:Name="Fondo" CornerRadius="8" Background="{TemplateBinding Background}" />
+              <Border x:Name="Velo" CornerRadius="8" Background="{StaticResource Inchiostro}" Opacity="0" />
+              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Velo" Property="Opacity" Value="0.08" /></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Velo" Property="Opacity" Value="0.18" /></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45" /></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Principale" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="{StaticResource Alga}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style x:Key="Toglie" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Foreground" Value="{StaticResource Anguria}" />
+    </Style>
+    <Style x:Key="SuGiallo" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="{StaticResource GialloScuro}" />
+    </Style>
+
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="10" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.Thumb>
+                <Thumb>
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb"><Border Margin="2" CornerRadius="3" Background="{StaticResource Inchiostro}" Opacity="0.3" /></ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="Orientation" Value="Horizontal">
+          <Setter Property="Width" Value="Auto" />
+          <Setter Property="Height" Value="10" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="ScrollBar">
+                <Track x:Name="PART_Track">
+                  <Track.Thumb>
+                    <Thumb>
+                      <Thumb.Template>
+                        <ControlTemplate TargetType="Thumb"><Border Margin="2" CornerRadius="3" Background="{StaticResource Inchiostro}" Opacity="0.3" /></ControlTemplate>
+                      </Thumb.Template>
+                    </Thumb>
+                  </Track.Thumb>
+                </Track>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+  </Application.Resources>
+</Application>

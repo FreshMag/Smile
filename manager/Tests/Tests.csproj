@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compila gli stessi sorgenti del programma, senza finestre. Prima va compilato SmileModManager, che prepara payload.zip. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>SmileTests</AssemblyName>
+    <App>$(MSBuildThisFileDirectory)..\SmileModManager</App>
+    <SmileDir>$(MSBuildThisFileDirectory)..\..\src\Smile</SmileDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="Microsoft.VisualBasic" />
+    <Compile Include="$(App)\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <Compile Include="$(SmileDir)\Core\ModManifest.cs;$(SmileDir)\Core\LoadOrder.cs;$(SmileDir)\Core\ModListFile.cs" Link="Engine\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(App)\obj\payload.zip" LogicalName="payload.zip" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SmileModManager</AssemblyName>
+    <RootNamespace>SmileModManager</RootNamespace>
+    <Version>$(SmileVersion)</Version>
+    <Product>SmileModManager</Product>
+    <Description>Gestione delle mod Smile per Boomerang Fu</Description>
+    <ApplicationIcon>Resources\smile.ico</ApplicationIcon>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(MSBuildThisFileDirectory)..\..\.tools\bepinex\5.4.23.6</BepInExDir>
+    <SmileDir>$(MSBuildThisFileDirectory)..\..\src\Smile</SmileDir>
+    <PayloadZip>$(MSBuildThisFileDirectory)obj\payload.zip</PayloadZip>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" GeneratePathProperty="true" ExcludeAssets="runtime" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="Microsoft.VisualBasic" />
+    <!-- Stesse regole del motore: manifest, ordine di caricamento, mods.json. -->
+    <Compile Include="$(SmileDir)\Core\ModManifest.cs" Link="Engine\ModManifest.cs" />
+    <Compile Include="$(SmileDir)\Core\LoadOrder.cs" Link="Engine\LoadOrder.cs" />
+    <Compile Include="$(SmileDir)\Core\ModListFile.cs" Link="Engine\ModListFile.cs" />
+    <Resource Include="Resources\smile.ico" />
+    <EmbeddedResource Include="$(PkgNewtonsoft_Json)\lib\net45\Newtonsoft.Json.dll" LogicalName="Newtonsoft.Json.dll" />
+    <EmbeddedResource Include="$(PayloadZip)" LogicalName="payload.zip" />
+    <EmbeddedResource Include="Resources\LICENZE.txt" LogicalName="LICENZE.txt" />
+  </ItemGroup>
+
+  <!-- Tutto ciò che va copiato nel gioco viaggia dentro l'exe: BepInEx (avvio) e Smile. -->
+  <Target Name="BuildPayload" BeforeTargets="BeforeBuild" Condition="'$(IsWpfTmp)' != 'true' And !$(MSBuildProjectName.Contains('_wpftmp'))">
+    <Error Condition="!Exists('$(BepInExDir)\BepInEx\core\BepInEx.dll')" Text="Manca BepInEx 5 (x64) in $(BepInExDir)" />
+    <MSBuild Projects="$(SmileDir)\Smile.csproj" Targets="Restore" Properties="Configuration=$(Configuration);MSBuildRestoreSessionId=smile" />
+    <MSBuild Projects="$(SmileDir)\Smile.csproj" Targets="Build" Properties="Configuration=$(Configuration)" />
+    <GetAssemblyIdentity AssemblyFiles="$(SmileDir)\bin\$(Configuration)\Smile.dll"><Output TaskParameter="Assemblies" ItemName="SmileIdentity" /></GetAssemblyIdentity>
+    <RemoveDir Directories="$(MSBuildThisFileDirectory)obj\payload" />
+    <ItemGroup>
+      <BepFiles Include="$(BepInExDir)\**\*" Exclude="$(BepInExDir)\changelog.txt" />
+      <SmileFiles Include="$(SmileDir)\bin\$(Configuration)\Smile.dll;$(SmileDir)\bin\$(Configuration)\Smile.pdb;$(SmileDir)\bin\$(Configuration)\Smile.xml" />
+    </ItemGroup>
+    <Copy SourceFiles="@(BepFiles)" DestinationFiles="@(BepFiles->'$(MSBuildThisFileDirectory)obj\payload\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(SmileFiles)" DestinationFolder="$(MSBuildThisFileDirectory)obj\payload\BepInEx\plugins\Smile" />
+    <Copy SourceFiles="Resources\LICENZE.txt" DestinationFolder="$(MSBuildThisFileDirectory)obj\payload\BepInEx\plugins\Smile" />
+    <WriteLinesToFile File="$(MSBuildThisFileDirectory)obj\payload\versione.txt" Lines="%(SmileIdentity.Version)" Overwrite="true" />
+    <ZipDirectory SourceDirectory="$(MSBuildThisFileDirectory)obj\payload" DestinationFile="$(PayloadZip)" Overwrite="true" />
+  </Target>
+</Project>
