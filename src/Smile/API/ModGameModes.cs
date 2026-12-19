@@ -5,37 +5,37 @@ using UnityEngine;
 namespace Smile.API
 {
     /// <summary>
-    /// Modalità di gioco di una mod. Si appoggia a una modalità esistente e ne cambia regole e svolgimento.
-    /// Si registra con <see cref="ModGameModes.Add"/> e compare nella schermata "Modalità di gioco".
+    /// A mod's game mode. It builds on an existing mode and changes its rules and flow.
+    /// Register it with <see cref="ModGameModes.Add"/> and it appears on the "Game mode" screen.
     /// </summary>
     public abstract class GameMode
     {
         internal ModContext Owner;
 
-        /// <summary>Nome mostrato (o chiave di traduzione).</summary>
+        /// <summary>Name shown (or translation key).</summary>
         public abstract string Name { get; }
         public virtual string Description => "";
-        /// <summary>Modalità del gioco su cui si basa.</summary>
+        /// <summary>The game's mode it is based on.</summary>
         public virtual SettingsManager.MatchType BaseType => SettingsManager.MatchType.DeathMatch;
         public virtual bool Teams => false;
 
         /// <summary>
-        /// Cambia le regole per questa partita. Quelle scelte dal giocatore tornano come prima all'uscita.
+        /// Changes the rules for this match. The player's own rules come back when the match is left.
         /// </summary>
         public virtual void ConfigureRules(MatchSettings rules) { }
 
         public virtual void OnMatchStart() { }
-        /// <summary>Via al round: i giocatori si possono muovere.</summary>
+        /// <summary>The round starts: players can move.</summary>
         public virtual void OnRoundStart() { }
-        /// <summary>A ogni frame durante il round.</summary>
+        /// <summary>Every frame during the round.</summary>
         public virtual void OnUpdate() { }
         public virtual void OnPlayerDied(PlayerDiedArgs death) { }
         public virtual void OnRoundEnd() { }
         public virtual void OnMatchEnd() { }
-        /// <summary>Uscita dalla partita o mod disattivata: qui si ripristina ciò che è stato cambiato.</summary>
+        /// <summary>The match was left or the mod was turned off: restore here whatever was changed.</summary>
         public virtual void OnExit() { }
 
-        /// <summary>Chiude subito il round in corso.</summary>
+        /// <summary>Ends the current round right away.</summary>
         protected void EndRound()
         {
             if (Game.IsPlaying) Game.Manager.EndRound();
@@ -47,10 +47,10 @@ namespace Smile.API
         private readonly ModContext context;
         internal ModGameModes(ModContext context) { this.context = context; }
 
-        /// <summary>Modalità della partita in corso, o null se è una di quelle del gioco.</summary>
+        /// <summary>Mode of the match in progress, or null if it is one of the game's own.</summary>
         public static GameMode Current => GameModeSystem.Running;
 
-        /// <summary>Aggiunge una modalità alla schermata "Modalità di gioco".</summary>
+        /// <summary>Adds a mode to the "Game mode" screen.</summary>
         public void Add(GameMode mode)
         {
             mode.Owner = context;
@@ -65,7 +65,7 @@ namespace Smile.API
         private static MatchSettings playerRules;
 
         public static IReadOnlyList<GameMode> Modes => modes;
-        /// <summary>Scelta nel menu, in attesa che la partita cominci.</summary>
+        /// <summary>Chosen in the menu, waiting for the match to begin.</summary>
         public static GameMode Selected { get; private set; }
         public static GameMode Running { get; private set; }
 
@@ -96,12 +96,12 @@ namespace Smile.API
         private static void Call(string where, Action<GameMode> action)
         {
             var mode = Running;
-            if (mode != null) mode.Owner.Run("modalità " + mode.Name + ", " + where, () => action(mode));
+            if (mode != null) mode.Owner.Run("mode " + mode.Name + ", " + where, () => action(mode));
         }
 
         private static void Stop()
         {
-            Call("uscita", m => m.OnExit());
+            Call("exit", m => m.OnExit());
             Running = null;
             if (playerRules != null) Game.Settings.MatchSettings = playerRules;
             playerRules = null;
@@ -109,32 +109,32 @@ namespace Smile.API
 
         public static void OnMatchStarting()
         {
-            // In una rivincita la modalità è già in corso e le regole sono già cambiate.
+            // In a rematch the mode is already running and the rules have already been changed.
             if (Running != null && Running != Selected) Stop();
             if (Selected == null) return;
             if (Running == null)
             {
                 Running = Selected;
-                // La modalità lavora su una copia: le regole salvate dal giocatore non vengono toccate.
+                // The mode works on a copy: the rules saved by the player are left alone.
                 playerRules = Game.Settings.MatchSettings;
                 var copy = JsonUtility.FromJson<MatchSettings>(JsonUtility.ToJson(playerRules));
                 Game.Settings.MatchSettings = copy;
-                Call("regole", m => m.ConfigureRules(copy));
+                Call("rules", m => m.ConfigureRules(copy));
             }
-            Call("inizio partita", m => m.OnMatchStart());
+            Call("match start", m => m.OnMatchStart());
         }
 
-        public static void OnRoundStarted() => Call("inizio round", m => m.OnRoundStart());
-        public static void OnPlayerDied(PlayerDiedArgs args) => Call("morte", m => m.OnPlayerDied(args));
-        public static void OnRoundEnded() => Call("fine round", m => m.OnRoundEnd());
-        public static void OnMatchEnded() => Call("fine partita", m => m.OnMatchEnd());
+        public static void OnRoundStarted() => Call("round start", m => m.OnRoundStart());
+        public static void OnPlayerDied(PlayerDiedArgs args) => Call("death", m => m.OnPlayerDied(args));
+        public static void OnRoundEnded() => Call("round end", m => m.OnRoundEnd());
+        public static void OnMatchEnded() => Call("match end", m => m.OnMatchEnd());
         public static void OnMatchExited() { if (Running != null) Stop(); Selected = null; }
 
         public static void Update()
         {
             if (Running == null || !Game.IsPlaying) return;
             try { Running.OnUpdate(); }
-            catch (Exception e) { Running.Owner.Owner.ReportError("modalità " + Running.Name, e); }
+            catch (Exception e) { Running.Owner.Owner.ReportError("mode " + Running.Name, e); }
         }
     }
 }

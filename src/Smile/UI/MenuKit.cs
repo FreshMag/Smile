@@ -11,8 +11,8 @@ using UnityEngine.UI;
 namespace Smile.UI
 {
     /// <summary>
-    /// Pezzi dell'interfaccia del gioco pronti da copiare. Le pagine delle mod sono costruite con gli stessi elementi
-    /// del menu Opzioni: stessa grafica, stessi suoni, stesso comportamento con tastiera e gamepad.
+    /// Pieces of the game's interface ready to be copied. Mod pages are built with the same elements
+    /// as the Options menu: same graphics, same sounds, same behavior with keyboard and gamepad.
     /// </summary>
     internal static class MenuKit
     {
@@ -27,14 +27,14 @@ namespace Smile.UI
         {
             if (Ready) return;
             var options = (UIMenuOptions)Game.Menus.GetMenu(UIMenuBase.MenuType.Options);
-            var holder = new GameObject("Smile Modelli UI", typeof(RectTransform));
+            var holder = new GameObject("Smile UI Templates", typeof(RectTransform));
             holder.SetActive(false);
             holder.transform.SetParent(options.transform.parent, false);
             store = holder.transform;
 
-            // Copiando da un menu spento dentro un contenitore spento, nessuno script della copia parte.
+            // Copying from an inactive menu into an inactive container means none of the copy's scripts start.
             page = UnityEngine.Object.Instantiate(options.gameObject, store, false);
-            page.name = "Smile Pagina";
+            page.name = "Smile Page";
             UnityEngine.Object.DestroyImmediate(page.transform.Find("Wrapper/OptionsControls").gameObject);
 
             var copy = page.GetComponent<UIMenuOptions>();
@@ -81,7 +81,7 @@ namespace Smile.UI
 
         public static Transform ContentOf(GameObject page) => page.transform.Find("Wrapper/OptionsHome/Scroll View/Viewport/Content");
 
-        /// <summary>Toglie le righe, fermando prima le animazioni che le muovono.</summary>
+        /// <summary>Removes the rows, first stopping the animations that move them.</summary>
         public static void Clear(Transform content)
         {
             for (int i = content.childCount - 1; i >= 0; i--)
@@ -116,7 +116,7 @@ namespace Smile.UI
             return label;
         }
 
-        /// <param name="wide">Vero: a tutta larghezza. Falso: sotto la colonna dei valori, come gli aiuti del gioco.</param>
+        /// <param name="wide">True: full width. False: below the values column, like the game's help texts.</param>
         public static TextMeshProUGUI Note(Transform content, string text, bool wide)
         {
             var row = Row(note, content);
@@ -125,7 +125,7 @@ namespace Smile.UI
             label.text = text;
             var layout = row.GetComponent<HorizontalLayoutGroup>();
             if (wide) layout.padding = new RectOffset(0, layout.padding.right, layout.padding.top, layout.padding.bottom);
-            // La riga del gioco ha altezza fissa per un solo rigo: qui deve seguire il testo.
+            // The game's row has a fixed height for a single line: here it must follow the text.
             var size = row.GetComponent<LayoutElement>();
             size.minHeight = -1;
             size.preferredHeight = -1;
@@ -151,7 +151,7 @@ namespace Smile.UI
             control.minValue = 0;
             control.maxValue = options.Length - 1;
             control.value = Mathf.Clamp(value, 0, options.Length - 1);
-            // Nel gioco questo tipo di scelta aspetta una conferma a parte: qui Invio passa subito al valore successivo.
+            // In the game this kind of choice waits for a separate confirmation: here Enter goes straight to the next value.
             control.allowOnSubmit = true;
             control.specialSubmitAction = false;
             control.hiddenValues = new List<int>();
@@ -179,7 +179,7 @@ namespace Smile.UI
             return control;
         }
 
-        /// <summary>Frecce su e giù tra gli elementi, nell'ordine in cui si vedono.</summary>
+        /// <summary>Up and down arrows between the elements, in the order they are shown.</summary>
         public static void LinkVertically(IList<Selectable> items)
         {
             for (int i = 0; i < items.Count; i++)

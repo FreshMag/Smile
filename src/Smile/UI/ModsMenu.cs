@@ -4,24 +4,24 @@ using Smile.API;
 
 namespace Smile.UI
 {
-    /// <summary>Voce "Mods" del menu principale: elenco nell'ordine di caricamento e pagina di ogni mod.</summary>
+    /// <summary>The main menu's "Mods" item: the list in load order and a page for each mod.</summary>
     internal static class ModsMenu
     {
         private static ModPage list, details;
         private static ModContainer shown;
-        /// <summary>Una pagina per ogni livello di sotto-menù, e il menu che ognuna sta mostrando.</summary>
+        /// <summary>One page for each level of submenus, and the menu each one is showing.</summary>
         private static readonly List<ModPage> levels = new List<ModPage>();
         private static readonly List<ConfigMenu> path = new List<ConfigMenu>();
 
         public static void Install()
         {
-            list = ModPage.Create("Smile Elenco", null, BuildList);
-            details = ModPage.Create("Smile Dettagli", null, BuildDetails);
+            list = ModPage.Create("Smile List", null, BuildList);
+            details = ModPage.Create("Smile Details", null, BuildDetails);
             MenuButtons.AddMain(Texts.Mods, () => { ModManager.Refresh(); list.Open(); });
             ModManager.Changed += () =>
             {
                 if (list.IsOpen) list.Refresh();
-                // Una mod ricaricata ha impostazioni nuove: i sotto-menù aperti mostrerebbero quelle vecchie.
+                // A reloaded mod has new settings: open submenus would show the old ones.
                 if (path.Count > 0 && path[0].Root != shown.Context?.Config)
                     for (int i = levels.Count - 1; i >= 0; i--) levels[i].Close();
                 if (details.IsOpen) details.Refresh();
@@ -58,7 +58,7 @@ namespace Smile.UI
             });
         }
 
-        /// <summary>Scritta per lo stato "acceso": una mod abilitata può comunque non essere partita.</summary>
+        /// <summary>Text for the "on" state: an enabled mod may still not have started.</summary>
         private static string StateName(ModContainer mod)
         {
             switch (mod.Status)
@@ -93,7 +93,7 @@ namespace Smile.UI
             var items = config.Shown(context);
             if (items.Count > 0)
             {
-                // Se la mod ha già diviso le voci con i suoi titoli, quello generico è di troppo.
+                // If the mod already splits its items with its own headings, the generic one isn't needed.
                 if (!(items[0] is ConfigSection)) page.Section(Texts.Settings);
                 page.Items(config, items, context, menu => OpenMenu(0, menu));
             }
@@ -110,7 +110,7 @@ namespace Smile.UI
         private static void OpenMenu(int level, ConfigMenu menu)
         {
             if (levels.Count == level)
-                levels.Add(ModPage.Create("Smile Sotto-menu " + (level + 1), null, page => BuildMenu(page, level)));
+                levels.Add(ModPage.Create("Smile Submenu" + (level + 1), null, page => BuildMenu(page, level)));
             path.RemoveRange(level, path.Count - level);
             path.Add(menu);
             levels[level].Open();
@@ -121,7 +121,7 @@ namespace Smile.UI
             var menu = path[level];
             var context = menu.Root.Context;
             page.Header(context.Lang[menu.Label]);
-            // Da dove si arriva: i titoli da soli non dicono di quale mod è la pagina.
+            // Where we came from: the titles alone don't tell which mod the page belongs to.
             page.Text(string.Join(" > ", new[] { context.Manifest.Name }.Concat(path.Take(level).Select(m => context.Lang[m.Label]))));
             if (!string.IsNullOrEmpty(menu.Description)) page.Text(context.Lang[menu.Description]);
             page.Items(menu, menu.Shown(context), context, child => OpenMenu(level + 1, child));

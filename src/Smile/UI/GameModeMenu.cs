@@ -7,13 +7,13 @@ using UnityEngine.UI;
 
 namespace Smile.UI
 {
-    /// <summary>Scelta "Modalità mod" nella schermata "Modalità di gioco", presente solo se una mod ne aggiunge.</summary>
+    /// <summary>The "Mod modes" choice on the "Game mode" screen, only there when a mod adds one.</summary>
     internal static class GameModeMenu
     {
         private static ModPage page;
         private static GameObject choice;
 
-        public static void Install() => page = ModPage.Create("Smile Modalità", null, Build);
+        public static void Install() => page = ModPage.Create("Smile Modes", null, Build);
 
         public static void Update(UIMenuMatchSettings menu)
         {
@@ -22,7 +22,7 @@ namespace Smile.UI
             if (choice == null) return;
             choice.SetActive(wanted);
             var row = choice.transform.parent;
-            // Con cinque scelte la riga del gioco non basta: si stringe in proporzione.
+            // The game's row has no room for five choices: it shrinks in proportion.
             row.localScale = Vector3.one * (wanted ? 0.84f : 1f);
             Link(row);
         }
@@ -47,7 +47,7 @@ namespace Smile.UI
 
         private static Sprite Icon()
         {
-            using (var stream = typeof(GameModeMenu).Assembly.GetManifestResourceStream("Smile.Resources.modalita.png"))
+            using (var stream = typeof(GameModeMenu).Assembly.GetManifestResourceStream("Smile.Resources.modes.png"))
             {
                 var bytes = new byte[stream.Length];
                 stream.Read(bytes, 0, bytes.Length);

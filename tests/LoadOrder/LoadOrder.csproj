@@ -7,7 +7,7 @@
   <ItemGroup>
     <Compile Include="..\..\src\Smile\Core\ModManifest.cs" />
     <Compile Include="..\..\src\Smile\Core\LoadOrder.cs" />
-    <!-- La copia del gioco è modificata da Unity e non si carica fuori dal gioco. -->
+    <!-- The game's copy is modified by Unity and doesn't load outside the game. -->
     <Reference Remove="Newtonsoft.Json" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>

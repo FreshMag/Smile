@@ -5,24 +5,24 @@ using System.Linq;
 namespace Smile
 {
     /// <summary>
-    /// Calcola quali mod possono partire e in che ordine. Non dipende da Unity, quindi è verificabile con i test.
-    /// Regole: l'ordine scelto dall'utente vale sempre, tranne dove una dipendenza, "loadAfter" o "loadBefore"
-    /// obbliga a spostare una mod.
+    /// Works out which mods can start and in what order. It doesn't depend on Unity, so it can be tested on its own.
+    /// The order chosen by the user always applies, except where a dependency, "loadAfter" or "loadBefore"
+    /// forces a mod to move.
     /// </summary>
     internal static class LoadOrder
     {
         internal sealed class Result
         {
-            /// <summary>Mod da attivare, già nell'ordine di caricamento.</summary>
+            /// <summary>Mods to start, already in load order.</summary>
             public readonly List<ModManifest> Order = new List<ModManifest>();
-            /// <summary>Mod abilitate dall'utente che non possono partire, con il motivo.</summary>
+            /// <summary>Mods the user enabled that can't start, with the reason.</summary>
             public readonly Dictionary<string, string> Blocked = new Dictionary<string, string>();
             public readonly List<string> Warnings = new List<string>();
         }
 
-        /// <param name="enabled">Mod abilitate, nell'ordine scelto dall'utente.</param>
-        /// <param name="installed">Tutte le mod installate (serve a distinguere "assente" da "disattivata").</param>
-        /// <param name="loaderVersion">Versione di Smile.</param>
+        /// <param name="enabled">Enabled mods, in the order chosen by the user.</param>
+        /// <param name="installed">Every installed mod (tells "missing" from "turned off").</param>
+        /// <param name="loaderVersion">Smile version.</param>
         public static Result Resolve(IReadOnlyList<ModManifest> enabled, IReadOnlyList<ModManifest> installed, string loaderVersion)
         {
             var result = new Result();
@@ -31,25 +31,25 @@ namespace Smile
             foreach (var m in enabled)
             {
                 if (m.MinSmileVersion != null && !DependencySpec.Parse("loader>=" + m.MinSmileVersion).Accepts(loaderVersion))
-                    result.Blocked[m.Id] = "richiede Smile " + m.MinSmileVersion;
+                    result.Blocked[m.Id] = "requires Smile " + m.MinSmileVersion;
                 else alive.Add(m);
             }
 
-            // Incompatibilità: tra due mod in conflitto resta attiva quella più in alto nella lista.
+            // Incompatibilities: when two mods clash, the one higher in the list stays on.
             for (int i = 0; i < alive.Count; i++)
             {
                 for (int j = i + 1; j < alive.Count;)
                 {
                     if (alive[i].Incompatible.Contains(alive[j].Id) || alive[j].Incompatible.Contains(alive[i].Id))
                     {
-                        result.Blocked[alive[j].Id] = "incompatibile con " + alive[i].Name;
+                        result.Blocked[alive[j].Id] = "incompatible with " + alive[i].Name;
                         alive.RemoveAt(j);
                     }
                     else j++;
                 }
             }
 
-            // Dipendenze: si ripete finché non cambia nulla, perché bloccare una mod può bloccarne altre.
+            // Dependencies: repeat until nothing changes, because blocking one mod can block others.
             bool changed;
             do
             {
@@ -66,10 +66,10 @@ namespace Smile
 
             if (!TrySort(alive, true, result.Order, out _))
             {
-                result.Warnings.Add("loadAfter/loadBefore formano un ciclo: vengono ignorati");
+                result.Warnings.Add("loadAfter/loadBefore form a cycle: ignoring them");
                 result.Order.Clear();
                 if (!TrySort(alive, false, result.Order, out var stuck))
-                    foreach (var m in stuck) result.Blocked[m.Id] = "dipendenze circolari";
+                    foreach (var m in stuck) result.Blocked[m.Id] = "circular dependencies";
             }
             return result;
         }
@@ -82,12 +82,12 @@ namespace Smile
                 var found = alive.FirstOrDefault(m => m.Id == dep.Id);
                 if (found != null)
                 {
-                    if (!dep.Accepts(found.Version)) return "richiede " + found.Name + " " + dep.MinVersion + " o successiva";
+                    if (!dep.Accepts(found.Version)) return "requires " + found.Name + " " + dep.MinVersion + " or later";
                     continue;
                 }
                 var present = installed.FirstOrDefault(m => m.Id == dep.Id);
-                if (present == null) return "manca la mod " + dep.Id;
-                return blocked.ContainsKey(dep.Id) ? present.Name + " è bloccata" : "attiva prima " + present.Name;
+                if (present == null) return "missing mod " + dep.Id;
+                return blocked.ContainsKey(dep.Id) ? present.Name + " is blocked" : "turn on first: " + present.Name;
             }
             return null;
         }

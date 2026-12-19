@@ -5,26 +5,26 @@ using UnityEngine;
 
 namespace Smile.API
 {
-    /// <summary>Menu, pagine e testi a schermo con la grafica del gioco. Si può usare già in OnEnable.</summary>
+    /// <summary>Menus, pages and on-screen text in the game's own style. Can be used as early as OnEnable.</summary>
     public sealed class ModUI
     {
         private readonly ModContext context;
         internal ModUI(ModContext context) { this.context = context; }
 
         /// <summary>
-        /// Crea una pagina di menu. <paramref name="build"/> viene chiamato ogni volta che la pagina compare
-        /// e ne elenca le righe.
+        /// Creates a menu page. <paramref name="build"/> is called every time the page appears
+        /// and lists its rows.
         /// </summary>
         /// <example><code>
-        /// UI.AddPage("Torneo", page =>
+        /// UI.AddPage("Tournament", page =>
         /// {
-        ///     page.Header("Torneo");
-        ///     page.Toggle("Solo finale", soloFinale, v => soloFinale = v);
-        ///     page.Button("Classifica", "Azzera", Azzera);
+        ///     page.Header("Tournament");
+        ///     page.Toggle("Final only", finalOnly, v => finalOnly = v);
+        ///     page.Button("Leaderboard", "Clear", Clear);
         /// });
         /// </code></example>
-        /// <param name="inMainMenu">Aggiunge un pulsante nel menu principale.</param>
-        /// <param name="inPauseMenu">Aggiunge un pulsante nel menu di pausa.</param>
+        /// <param name="inMainMenu">Adds a button to the main menu.</param>
+        /// <param name="inPauseMenu">Adds a button to the pause menu.</param>
         public ModPageHandle AddPage(string title, Action<PageBuilder> build, bool inMainMenu = true, bool inPauseMenu = false)
         {
             var handle = new ModPageHandle();
@@ -43,30 +43,30 @@ namespace Smile.API
             return handle;
         }
 
-        /// <summary>Pulsante nel menu principale, sotto "Mods".</summary>
+        /// <summary>Button in the main menu, below "Mods".</summary>
         public void AddMainMenuButton(string label, Action clicked) => context.WhenReady(() =>
         {
-            var button = MenuButtons.AddMain(context.Lang[label], () => context.Run("pulsante " + label, clicked));
+            var button = MenuButtons.AddMain(context.Lang[label], () => context.Run("button " + label, clicked));
             context.OnUndo(() => MenuButtons.RemoveMain(button));
         });
 
-        /// <summary>Pulsante nel menu di pausa, prima di "Abbandona partita".</summary>
+        /// <summary>Button in the pause menu, before "Quit match".</summary>
         public void AddPauseButton(string label, Action clicked) => context.WhenReady(() =>
         {
-            var button = MenuButtons.AddPause(context.Lang[label], () => context.Run("pulsante " + label, clicked));
+            var button = MenuButtons.AddPause(context.Lang[label], () => context.Run("button " + label, clicked));
             context.OnUndo(() => MenuButtons.RemovePause(button));
         });
 
-        /// <summary>Messaggio temporaneo in basso a sinistra.</summary>
+        /// <summary>Temporary message in the bottom left corner.</summary>
         public void ShowMessage(string text, float seconds = 3f) => Toasts.Show(context.Lang[text], seconds);
 
         /// <summary>
-        /// Testo fisso sopra il gioco (punteggi, timer...). Si cambia con <c>text.text</c>.
-        /// La posizione va da (0,0), in basso a sinistra, a (1,1), in alto a destra. Va chiamato a gioco pronto.
+        /// Fixed text over the game (scores, timers...). Change it with <c>text.text</c>.
+        /// Positions go from (0,0), bottom left, to (1,1), top right. Call it once the game is ready.
         /// </summary>
         public TextMeshProUGUI AddHudText(string text, Vector2 position, float size = 48f)
         {
-            if (!Game.IsReady) throw new InvalidOperationException("AddHudText va chiamato in OnGameReady o dopo");
+            if (!Game.IsReady) throw new InvalidOperationException("Call AddHudText in OnGameReady or later");
             var label = Toasts.Label(Toasts.Overlay, text, size, Color.white);
             var rect = label.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = position;
@@ -81,14 +81,14 @@ namespace Smile.API
         }
     }
 
-    /// <summary>Pagina di una mod.</summary>
+    /// <summary>A mod's page.</summary>
     public sealed class ModPageHandle
     {
         internal ModPage Page;
         public bool IsOpen => Page != null && Page.IsOpen;
         public void Open() { if (Page != null) Page.Open(); }
         public void Close() { if (Page != null) Page.Close(); }
-        /// <summary>Ricrea le righe, se la pagina è visibile.</summary>
+        /// <summary>Rebuilds the rows, if the page is visible.</summary>
         public void Refresh() { if (IsOpen) Page.Refresh(); }
     }
 }

@@ -8,7 +8,7 @@ using Microsoft.Win32;
 
 namespace SmileModManager.Core
 {
-    /// <summary>Cartella in cui è installato Boomerang Fu.</summary>
+    /// <summary>Folder where Boomerang Fu is installed.</summary>
     public sealed class GameFolder
     {
         public const string Exe = "Boomerang Fu.exe";
@@ -29,7 +29,7 @@ namespace SmileModManager.Core
             catch (ArgumentException) { return false; }
         }
 
-        /// <summary>Cerca il gioco nelle librerie di Steam.</summary>
+        /// <summary>Looks for the game in the Steam libraries.</summary>
         public static string Find()
         {
             var roots = new List<string>();
@@ -51,7 +51,7 @@ namespace SmileModManager.Core
         public static IEnumerable<string> Libraries(string vdf) =>
             Regex.Matches(vdf, "\"path\"\\s+\"((?:[^\"\\\\]|\\\\.)*)\"").Cast<Match>().Select(m => m.Groups[1].Value.Replace(@"\\", @"\"));
 
-        /// <summary>Vero se è aperto il gioco di questa cartella (non una sua copia altrove).</summary>
+        /// <summary>True if the game in this folder is running (not a copy of it elsewhere).</summary>
         public bool IsRunning
         {
             get
@@ -60,7 +60,7 @@ namespace SmileModManager.Core
                 foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Exe)))
                     using (p)
                         try { running |= string.Equals(Path.GetDirectoryName(p.MainModule.FileName), Root, StringComparison.OrdinalIgnoreCase); }
-                        // Percorso non leggibile: nel dubbio è il nostro.
+                        // Unreadable path: when in doubt, it is ours.
                         catch (System.ComponentModel.Win32Exception) { running = true; }
                         catch (InvalidOperationException) { }
                 return running;
@@ -75,7 +75,7 @@ namespace SmileModManager.Core
             else Process.Start(new ProcessStartInfo(Path.Combine(Root, Exe)) { WorkingDirectory = Root });
         }
 
-        /// <summary>Steam ricontrolla e, se serve, riscarica i file originali.</summary>
+        /// <summary>Steam checks the original files and downloads them again if needed.</summary>
         public static void VerifyWithSteam() => Process.Start("steam://validate/" + SteamId);
     }
 }

@@ -8,7 +8,7 @@ using Smile.UI;
 
 namespace Smile
 {
-    /// <summary>Trova, ordina, attiva e disattiva le mod.</summary>
+    /// <summary>Finds mods, sorts them and turns them on and off.</summary>
     public static class ModManager
     {
         private static readonly List<ModContainer> all = new List<ModContainer>();
@@ -17,19 +17,19 @@ namespace Smile
         private static bool applying;
         private static ModLogger log;
 
-        /// <summary>Cartella <c>Mods</c> dentro la cartella del gioco.</summary>
+        /// <summary>The <c>Mods</c> folder inside the game's folder.</summary>
         public static string ModsFolder { get; private set; }
-        /// <summary>Tutte le mod installate, nell'ordine di caricamento scelto.</summary>
+        /// <summary>Every installed mod, in the chosen load order.</summary>
         public static IReadOnlyList<ModContainer> All => all;
-        /// <summary>Mod attive, nell'ordine in cui sono state caricate.</summary>
+        /// <summary>Active mods, in the order they were loaded.</summary>
         public static IReadOnlyList<ModContainer> Active => active;
-        /// <summary>Cambiata una qualsiasi attivazione o l'ordine.</summary>
+        /// <summary>A mod was turned on or off, or the order changed.</summary>
         public static event Action Changed;
 
         private static string ListPath => Path.Combine(ModsFolder, "mods.json");
 
         public static ModContainer Find(string id) => all.FirstOrDefault(m => m.Manifest.Id == id);
-        /// <summary>Vero se la mod indicata è attiva: utile per integrazioni facoltative tra mod.</summary>
+        /// <summary>True if that mod is active: useful for optional integrations between mods.</summary>
         public static bool IsActive(string id) => active.Any(m => m.Manifest.Id == id);
 
         internal static void Initialize(string modsFolder, ModLogger logger)
@@ -42,7 +42,7 @@ namespace Smile
             Apply();
         }
 
-        /// <summary>Rilegge la cartella Mods: aggiunge le nuove, toglie quelle cancellate.</summary>
+        /// <summary>Reads the Mods folder again: adds new mods, drops deleted ones.</summary>
         public static void Refresh()
         {
             foreach (var gone in all.Where(m => !File.Exists(Path.Combine(m.Folder, "mod.json"))).ToList())
@@ -68,7 +68,7 @@ namespace Smile
                     var twin = found.FirstOrDefault(m => m.Manifest.Id == manifest.Id);
                     if (twin != null)
                     {
-                        log.Error("id duplicato \"" + manifest.Id + "\": ignoro " + dir + ", uso " + twin.Folder);
+                        log.Error("duplicate id \"" + manifest.Id + "\": ignoring " + dir + ", using " + twin.Folder);
                         continue;
                     }
                     var known = Find(manifest.Id);
@@ -76,10 +76,10 @@ namespace Smile
                     else if (!known.Loaded) { known.Manifest = manifest; known.Folder = dir; }
                     found.Add(known);
                 }
-                catch (Exception e) { log.Error("Mod ignorata in " + dir + ": " + e.Message); }
+                catch (Exception e) { log.Error("Mod ignored in " + dir + ": " + e.Message); }
             }
 
-            // Prima le mod elencate in mods.json, nel loro ordine; poi le nuove in ordine alfabetico.
+            // First the mods listed in mods.json, in their order; then the new ones alphabetically.
             all.Clear();
             foreach (var entry in list.Mods)
             {
@@ -91,9 +91,9 @@ namespace Smile
             all.AddRange(found.Where(m => !all.Contains(m)));
         }
 
-        // ---- Azioni dell'utente ----
+        // ---- User actions ----
 
-        /// <summary>Attiva o disattiva una mod, con effetto immediato, e salva la scelta.</summary>
+        /// <summary>Turns a mod on or off, effective immediately, and saves the choice.</summary>
         public static void SetEnabled(ModContainer mod, bool enabled)
         {
             if (mod.Enabled == enabled && mod.Status != ModStatus.Error) return;
@@ -104,7 +104,7 @@ namespace Smile
             Apply();
         }
 
-        /// <summary>Sposta una mod nell'ordine di caricamento (<paramref name="delta"/> negativo = prima).</summary>
+        /// <summary>Moves a mod in the load order (negative <paramref name="delta"/> = earlier).</summary>
         public static bool Move(ModContainer mod, int delta)
         {
             int from = all.IndexOf(mod), to = from + delta;
@@ -119,19 +119,19 @@ namespace Smile
         private static void Save()
         {
             var f = new ModListFile();
-            // Le voci di mod non più installate restano in coda: se l'utente le rimette, ritrova la sua scelta.
+            // Entries of mods no longer installed stay at the end: if the user puts them back, the old choice still applies.
             var old = ModListFile.Load(ListPath, log.Warn);
             f.Mods.AddRange(all.Select(m => new ModListFile.Entry { Id = m.Manifest.Id, Enabled = m.Enabled }));
             f.Mods.AddRange(old.Mods.Where(e => Find(e.Id) == null));
             try { f.Save(ListPath); }
-            catch (Exception e) { log.Error("Impossibile salvare mods.json: " + e.Message); }
+            catch (Exception e) { log.Error("Could not save mods.json: " + e.Message); }
         }
 
-        // ---- Attivazione ----
+        // ---- Turning on ----
 
         /// <summary>
-        /// Porta le mod attive allo stato richiesto. Vengono riavviate solo le mod che seguono il primo punto
-        /// in cui il nuovo ordine è diverso da quello attuale.
+        /// Brings the active mods to the requested state. Only the mods after the first point
+        /// where the new order differs from the current one are restarted.
         /// </summary>
         private static void Apply()
         {
@@ -143,7 +143,7 @@ namespace Smile
             Changed?.Invoke();
         }
 
-        /// <returns>Falso se una mod non è partita: quelle che dipendono da lei vanno ricalcolate.</returns>
+        /// <returns>False if a mod didn't start: the ones that depend on it must be worked out again.</returns>
         private static bool ApplyOnce()
         {
             var wanted = all.Where(m => m.Enabled && m.Status != ModStatus.Error).Select(m => m.Manifest).ToList();
@@ -159,7 +159,7 @@ namespace Smile
                 if (m.Status == ModStatus.Error) continue;
                 if (plan.Blocked.TryGetValue(m.Manifest.Id, out var why))
                 {
-                    if (m.StatusDetail != why) log.Warn(m.Manifest.Name + " non attiva: " + why);
+                    if (m.StatusDetail != why) log.Warn(m.Manifest.Name + " not active: " + why);
                     m.Status = ModStatus.Blocked;
                     m.StatusDetail = why;
                 }
@@ -183,13 +183,13 @@ namespace Smile
                 active.Add(mod);
                 mod.Status = ModStatus.Active;
                 if (gameReady) mod.Context.Run("OnGameReady", mod.Instance.OnGameReady);
-                log.Info("Attivata: " + mod.Manifest.Name + " " + mod.Manifest.Version);
+                log.Info("Turned on: " + mod.Manifest.Name + " " + mod.Manifest.Version);
                 return true;
             }
             catch (Exception e)
             {
                 if (e is TargetInvocationException && e.InnerException != null) e = e.InnerException;
-                log.Error(mod.Manifest.Name + " non si avvia: " + e);
+                log.Error(mod.Manifest.Name + " failed to start: " + e);
                 if (mod.Context != null)
                 {
                     mod.Context.UndoAll();
@@ -211,7 +211,7 @@ namespace Smile
             mod.Context.Events.Clear();
             mod.Context.Active = false;
             mod.Status = ModStatus.Disabled;
-            log.Info("Disattivata: " + mod.Manifest.Name);
+            log.Info("Turned off: " + mod.Manifest.Name);
         }
 
         private static void LoadInstance(ModContainer mod, string renameAssemblyTo)
@@ -221,13 +221,13 @@ namespace Smile
             else
             {
                 string dll = Path.Combine(mod.Folder, mod.Manifest.Assembly);
-                if (!File.Exists(dll)) throw new FileNotFoundException("File mancante: " + mod.Manifest.Assembly);
+                if (!File.Exists(dll)) throw new FileNotFoundException("Missing file: " + mod.Manifest.Assembly);
                 mod.Assembly = AssemblyLoader.Load(dll, renameAssemblyTo);
                 mod.TypeNames = mod.Assembly.GetTypes().Where(t => !t.IsNested && !t.Name.StartsWith("<")).Select(t => t.FullName).ToArray();
                 var types = mod.Assembly.GetTypes().Where(t => !t.IsAbstract && typeof(ModBase).IsAssignableFrom(t)).ToList();
                 if (types.Count != 1)
                     throw new InvalidDataException(mod.Manifest.Assembly
-                        + " deve contenere una sola classe che eredita da ModBase (trovate: " + types.Count + ")");
+                        + " must contain exactly one class derived from ModBase (found: " + types.Count + ")");
                 instance = (ModBase)Activator.CreateInstance(types[0], true);
             }
             mod.Context?.Log.Close();
@@ -239,8 +239,8 @@ namespace Smile
         }
 
         /// <summary>
-        /// Ricarica la DLL di una mod senza riavviare il gioco. Pensato per lo sviluppo:
-        /// la vecchia DLL resta in memoria fino alla chiusura.
+        /// Reloads a mod's DLL without restarting the game. Meant for development:
+        /// the old DLL stays in memory until the game closes.
         /// </summary>
         public static void Reload(ModContainer mod)
         {
@@ -256,7 +256,7 @@ namespace Smile
             }
             catch (Exception e)
             {
-                log.Error("Ricarica di " + mod.Manifest.Name + " non riuscita: " + e);
+                log.Error("Could not reload " + mod.Manifest.Name + ":" + e);
                 mod.Status = ModStatus.Error;
                 mod.StatusDetail = e.Message;
             }
@@ -276,7 +276,7 @@ namespace Smile
             return null;
         }
 
-        // ---- Chiamate del motore ----
+        // ---- Engine calls ----
 
         internal static bool IsGameReady => gameReady;
 
@@ -324,7 +324,7 @@ namespace Smile
             var m = active.Find(x => x.QuarantineRequested);
             if (m == null) return;
             string detail = m.StatusDetail;
-            log.Error(m.Manifest.Name + " fermata: troppi errori ravvicinati");
+            log.Error(m.Manifest.Name + " stopped: too many errors in a short time");
             Stop(m);
             m.Status = ModStatus.Error;
             m.StatusDetail = detail;

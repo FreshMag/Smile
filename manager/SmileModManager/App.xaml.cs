@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.IO.Pipes;
 using System.Linq;
@@ -12,13 +13,13 @@ namespace SmileModManager
 {
     public partial class App : Application
     {
-        // Una finestra per utente; con una cartella dati diversa (prove) si lavora in parallelo.
+        // One window per user; with a different data folder (tests) several can run side by side.
         private static string Channel => "SmileModManager." + Environment.UserName + "." + (uint)Settings.Folder.ToLowerInvariant().GetHashCode();
         private Mutex single;
 
         static App()
         {
-            // Newtonsoft.Json viaggia dentro l'exe.
+            // Newtonsoft.Json travels inside the exe.
             AppDomain.CurrentDomain.AssemblyResolve += (_, e) =>
             {
                 if (new AssemblyName(e.Name).Name != "Newtonsoft.Json") return null;
@@ -30,7 +31,9 @@ namespace SmileModManager
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            string data = Environment.GetEnvironmentVariable("SMILE_DATI");
+            // Windows' own error messages appear next to ours: same language.
+            CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture = new CultureInfo("en-US");
+            string data = Environment.GetEnvironmentVariable("SMILE_DATA");
             if (!string.IsNullOrEmpty(data)) Settings.Folder = Path.GetFullPath(data);
 
             var packages = e.Args.Where(File.Exists).Select(Path.GetFullPath).ToArray();
@@ -45,7 +48,7 @@ namespace SmileModManager
             DispatcherUnhandledException += (_, x) =>
             {
                 x.Handled = true;
-                Dialog.Error(MainWindow, "Qualcosa non ha funzionato", x.Exception.Message);
+                Dialog.Error(MainWindow, "Something went wrong", x.Exception.Message);
             };
             var window = new MainWindow();
             MainWindow = window;

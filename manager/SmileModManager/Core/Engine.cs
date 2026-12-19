@@ -9,56 +9,58 @@ namespace SmileModManager.Core
 {
     public enum EngineState { NotInstalled, Installed, Paused, Outdated, Damaged }
 
-    /// <summary>Esito di una rimozione.</summary>
+    /// <summary>Outcome of a removal.</summary>
     public sealed class RemovalReport
     {
-        /// <summary>File e cartelle estranei al gioco originale rimasti nella cartella principale.</summary>
+        /// <summary>Files and folders left in the main folder that aren't part of the original game.</summary>
         public List<string> Leftovers = new List<string>();
-        /// <summary>Dove sono state messe le mod conservate, o null.</summary>
+        /// <summary>Where the kept mods were put, or null.</summary>
         public string KeptMods;
-        /// <summary>Plugin non di Smile lasciati nel gioco insieme a BepInEx.</summary>
+        /// <summary>Plugins that aren't Smile's, left in the game together with BepInEx.</summary>
         public IReadOnlyList<string> KeptPlugins = new string[0];
         public bool IsClean => Leftovers.Count == 0;
     }
 
     /// <summary>
-    /// Installa, mette in pausa e rimuove Smile. I file originali del gioco non vengono mai toccati:
-    /// tutto ciò che serve sta in file aggiunti, quindi per tornare al gioco pulito basta toglierli.
+    /// Installs, pauses and removes Smile. The game's original files are never touched:
+    /// everything needed lives in added files, so removing them is enough to get the clean game back.
     /// </summary>
     public sealed class Engine
     {
         private const string Proxy = "winhttp.dll";
-        private const string PausedProxy = "winhttp.dll.spento";
-        // FuModLoader è il nome che il motore aveva prima di chiamarsi Smile.
+        private const string PausedProxy = "winhttp.dll.off";
+        // Name used up to version 1.1.0.
+        private const string OldPausedProxy = "winhttp.dll.spento";
+        // FuModLoader is what the engine was called before it became Smile.
         private static readonly string[] OurPlugins = { "Smile", "FuModLoader" };
         private static readonly string[] OriginalEntries =
             { GameFolder.Exe, "Boomerang Fu_Data", "MonoBleedingEdge", "UnityCrashHandler64.exe", "UnityPlayer.dll" };
 
         private readonly GameFolder game;
 
-        /// <param name="savedMods">Cartella in cui conservare le mod quando Smile viene rimosso.</param>
+        /// <param name="savedMods">Folder where mods are kept when Smile is removed.</param>
         public Engine(GameFolder game, string savedMods) { this.game = game; SavedModsFolder = savedMods; }
 
         private string At(string relative) => Path.Combine(game.Root, relative);
 
-        // ---- Contenuto da installare ----
+        // ---- Contents to install ----
 
         private static ZipArchive OpenPayload() => new ZipArchive(Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"));
 
-        /// <summary>Versione di Smile inclusa in questo programma.</summary>
+        /// <summary>Smile version included in this program.</summary>
         public static string BundledVersion { get; } = ReadBundledVersion();
 
         private static string ReadBundledVersion()
         {
             using (var zip = OpenPayload())
-            using (var r = new StreamReader(zip.GetEntry("versione.txt").Open()))
+            using (var r = new StreamReader(zip.GetEntry("version.txt").Open()))
                 return new Version(r.ReadToEnd().Trim()).ToString(3);
         }
 
         private static IEnumerable<(string Path, ZipArchiveEntry Entry)> PayloadFiles(ZipArchive zip) =>
-            zip.Entries.Where(e => e.Name.Length > 0 && e.FullName != "versione.txt").Select(e => (e.FullName.Replace('/', '\\'), e));
+            zip.Entries.Where(e => e.Name.Length > 0 && e.FullName != "version.txt").Select(e => (e.FullName.Replace('/', '\\'), e));
 
-        // ---- Stato ----
+        // ---- State ----
 
         public string InstalledVersion
         {
@@ -74,7 +76,7 @@ namespace SmileModManager.Core
         {
             get
             {
-                bool paused = File.Exists(At(PausedProxy)) && !File.Exists(At(Proxy));
+                bool paused = (File.Exists(At(PausedProxy)) || File.Exists(At(OldPausedProxy))) && !File.Exists(At(Proxy));
                 string version = InstalledVersion;
                 if (version == null)
                     return Directory.Exists(At(@"BepInEx\plugins\FuModLoader")) ? EngineState.Outdated : EngineState.NotInstalled;
@@ -86,12 +88,12 @@ namespace SmileModManager.Core
             }
         }
 
-        /// <summary>Vero se nel gioco c'è qualcosa che <see cref="Uninstall"/> può togliere, anche senza Smile.</summary>
+        /// <summary>True if the game has something <see cref="Uninstall"/> can remove, even without Smile.</summary>
         public bool HasTraces => HasBepInEx || !Files.IsEmpty(game.Mods);
-        // Un winhttp.dll da solo può appartenere a un altro programma: si tocca solo insieme a BepInEx.
+        // A winhttp.dll on its own may belong to another program: it is only touched together with BepInEx.
         private bool HasBepInEx => Directory.Exists(At("BepInEx")) || File.Exists(At("doorstop_config.ini"));
 
-        /// <summary>Plugin e patcher di BepInEx che non fanno parte di Smile.</summary>
+        /// <summary>BepInEx plugins and patchers that aren't part of Smile.</summary>
         public IReadOnlyList<string> ForeignPlugins =>
             new[] { @"BepInEx\plugins", @"BepInEx\patchers" }.Select(At).Where(Directory.Exists)
                 .SelectMany(Directory.GetFileSystemEntries).Select(Path.GetFileName)
@@ -102,7 +104,7 @@ namespace SmileModManager.Core
 
         private void RequireClosed()
         {
-            if (game.IsRunning) throw new SmileException("Il gioco è aperto. Chiudilo e riprova.");
+            if (game.IsRunning) throw new SmileException("The game is running. Close it and try again.");
         }
 
         private static void Explain(Action action)
@@ -110,37 +112,40 @@ namespace SmileModManager.Core
             try { action(); }
             catch (UnauthorizedAccessException e)
             {
-                throw new SmileException("Windows non permette di scrivere nella cartella del gioco. Chiudi SmileModManager e riaprilo come amministratore.", e);
+                throw new SmileException("Windows doesn't allow writing to the game folder. Close SmileModManager and open it again as administrator.", e);
             }
-            catch (IOException e) { throw new SmileException("Un file del gioco non è accessibile: " + e.Message, e); }
-            catch (OperationCanceledException e) { throw new SmileException("Operazione annullata.", e); }
+            catch (IOException e) { throw new SmileException("A game file can't be accessed: " + e.Message, e); }
+            catch (OperationCanceledException e) { throw new SmileException("Operation canceled.", e); }
         }
 
-        // ---- Installazione ----
+        // ---- Installation ----
 
-        /// <summary>Installa, aggiorna o ripara Smile. Le mod e le loro impostazioni restano dove sono.</summary>
+        /// <summary>Installs, updates or repairs Smile. Mods and their settings stay where they are.</summary>
         public void Install()
         {
             RequireClosed();
             bool hasBepInEx = Directory.Exists(At(@"BepInEx\core"));
             if (hasBepInEx && File.Exists(At(@"BepInEx\core\BepInEx.Core.dll")))
-                throw new SmileException("Nel gioco c'è BepInEx 6, che non è compatibile con Smile. Rimuovilo e riprova.");
+                throw new SmileException("The game has BepInEx 6, which isn't compatible with Smile. Remove it and try again.");
             if (!hasBepInEx && File.Exists(At(Proxy)))
-                throw new SmileException("Nella cartella del gioco c'è già un winhttp.dll di un altro programma. Toglilo e riprova.");
+                throw new SmileException("The game folder already has a winhttp.dll from another program. Remove it and try again.");
 
             Explain(() =>
             {
                 using (var zip = OpenPayload())
                     foreach (var (path, entry) in PayloadFiles(zip))
                     {
-                        // La configurazione di un BepInEx usato anche da altri plugin appartiene all'utente.
+                        // The configuration of a BepInEx also used by other plugins belongs to the user.
                         if (path == "doorstop_config.ini" && File.Exists(At(path)) && ForeignPlugins.Count > 0) continue;
                         Directory.CreateDirectory(Path.GetDirectoryName(At(path)));
                         Files.DeleteFile(At(path));
                         entry.ExtractToFile(At(path));
                     }
                 Files.DeleteFile(At(PausedProxy));
+                Files.DeleteFile(At(OldPausedProxy));
                 Files.DeleteDirectory(At(@"BepInEx\plugins\FuModLoader"));
+                // Version 1.1.0 called it LICENZE.txt.
+                Files.DeleteFile(At(@"BepInEx\plugins\Smile\LICENZE.txt"));
                 Directory.CreateDirectory(game.Mods);
                 RestoreMods();
             });
@@ -164,25 +169,26 @@ namespace SmileModManager.Core
             if (Files.IsEmpty(SavedModsFolder)) Directory.Delete(SavedModsFolder);
         }
 
-        // ---- Pausa ----
+        // ---- Pause ----
 
-        /// <summary>In pausa il gioco parte come l'originale, senza togliere niente.</summary>
+        /// <summary>While paused, the game starts as the original, without removing anything.</summary>
         public void SetPaused(bool paused)
         {
             RequireClosed();
             Explain(() =>
             {
-                string from = At(paused ? Proxy : PausedProxy), to = At(paused ? PausedProxy : Proxy);
+                string off = !paused && !File.Exists(At(PausedProxy)) ? OldPausedProxy : PausedProxy;
+                string from = At(paused ? Proxy : off), to = At(paused ? off : Proxy);
                 if (!File.Exists(from)) return;
                 Files.DeleteFile(to);
                 File.Move(from, to);
             });
         }
 
-        // ---- Rimozione ----
+        // ---- Removal ----
 
-        /// <param name="keepMods">Conserva le mod fuori dal gioco; altrimenti vanno nel Cestino.</param>
-        /// <param name="removeForeign">Toglie anche BepInEx quando lo usano altri plugin.</param>
+        /// <param name="keepMods">Keeps the mods outside the game; otherwise they go to the Recycle Bin.</param>
+        /// <param name="removeForeign">Also removes BepInEx when other plugins use it.</param>
         public RemovalReport Uninstall(bool keepMods, bool removeForeign)
         {
             RequireClosed();
@@ -192,11 +198,11 @@ namespace SmileModManager.Core
                 var foreign = ForeignPlugins;
                 bool bepInEx = HasBepInEx;
 
-                // Prima le mod: se lo spostamento non riesce, Smile è ancora intero.
+                // Mods first: if moving them fails, Smile is still whole.
                 if (Files.IsEmpty(game.Mods)) Files.DeleteDirectory(game.Mods);
                 else if (keepMods)
                 {
-                    // Copie di una rimozione precedente: non vanno mescolate né perse.
+                    // Copies from an earlier removal: they must be neither mixed up nor lost.
                     if (HasSavedMods) Files.MoveDirectory(SavedModsFolder, SavedModsFolder + DateTime.Now.ToString(" yyyy-MM-dd HH.mm.ss"));
                     else Files.DeleteDirectory(SavedModsFolder);
                     Files.MoveDirectory(game.Mods, SavedModsFolder);
@@ -208,10 +214,10 @@ namespace SmileModManager.Core
                 report.KeptPlugins = removeForeign ? new string[0] : foreign;
                 if (bepInEx && report.KeptPlugins.Count == 0)
                 {
-                    // I plugin di altri vanno nel Cestino, così si possono recuperare.
+                    // Other people's plugins go to the Recycle Bin, so they can be recovered.
                     if (foreign.Count > 0) Files.Recycle(At("BepInEx"));
                     else Files.DeleteDirectory(At("BepInEx"));
-                    foreach (var name in new[] { Proxy, PausedProxy, "doorstop_config.ini", ".doorstop_version" }) Files.DeleteFile(At(name));
+                    foreach (var name in new[] { Proxy, PausedProxy, OldPausedProxy, "doorstop_config.ini", ".doorstop_version" }) Files.DeleteFile(At(name));
                     foreach (var logFile in Directory.GetFiles(game.Root, "doorstop_*.log")) Files.DeleteFile(logFile);
                     if (IsBepInExChangelog(At("changelog.txt"))) Files.DeleteFile(At("changelog.txt"));
                 }

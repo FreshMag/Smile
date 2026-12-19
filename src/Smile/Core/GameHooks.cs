@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace Smile
 {
-    /// <summary>Patch di Smile: trasformano i punti chiave del gioco in eventi per le mod.</summary>
+    /// <summary>Smile's own patches: they turn the game's key moments into events for mods.</summary>
     internal static class GameHooks
     {
         private static Harmony harmony;
@@ -47,7 +47,7 @@ namespace Smile
             AudioSystem.Install();
         }
 
-        /// <summary>Se un aggiornamento del gioco sposta un metodo, si perde solo quell'evento e non tutto Smile.</summary>
+        /// <summary>If a game update moves a method, only that event is lost and not the whole of Smile.</summary>
         internal static void Before(Type type, string method, Type handlerType, string handler, Type[] arguments = null) => Patch(type, method, handlerType, handler, true, arguments);
         internal static void After(Type type, string method, Type handlerType, string handler, Type[] arguments = null) => Patch(type, method, handlerType, handler, false, arguments);
         private static void Before(Type type, string method, string handler) => Patch(type, method, typeof(GameHooks), handler, true, null);
@@ -61,12 +61,12 @@ namespace Smile
                 var patch = new HarmonyMethod(AccessTools.DeclaredMethod(handlerType, handler));
                 harmony.Patch(target, before ? patch : null, before ? null : patch);
             }
-            catch (Exception e) { log.Error("Aggancio a " + type.Name + "." + method + " non riuscito: " + e.Message); }
+            catch (Exception e) { log.Error("Could not hook " + type.Name + "." + method + ":" + e.Message); }
         }
 
         // ---- Menu ----
 
-        private static void AfterUiInit() => Plugin.Guard("avvio dell'interfaccia", () =>
+        private static void AfterUiInit() => Plugin.Guard("interface startup", () =>
         {
             MenuKit.Prepare();
             Toasts.Install();
@@ -78,7 +78,7 @@ namespace Smile
 
         private static void AfterPushMenu(UIMenuBase menu)
         {
-            if (menu is UIMenuMatchSettings settings) Plugin.Guard("modalità delle mod", () => GameModeMenu.Update(settings));
+            if (menu is UIMenuMatchSettings settings) Plugin.Guard("mod game modes", () => GameModeMenu.Update(settings));
             ModEvents.RaiseMenuOpened(menu);
         }
 
@@ -87,7 +87,7 @@ namespace Smile
 
         private static void AfterPopMenu(UIMenuBase __state) { if (__state != null) ModEvents.RaiseMenuClosed(__state); }
 
-        // ---- Partita ----
+        // ---- Match ----
 
         private static void BeforeStartMatch(bool rematch)
         {
@@ -118,14 +118,14 @@ namespace Smile
         {
             roundPending = false;
             lastPowers.Clear();
-            // Il gioco chiama ExitMatch anche all'avvio, quando non c'è nessuna partita da cui uscire.
+            // The game also calls ExitMatch at startup, when there is no match to leave.
             if (Game.IsReady) { ModEvents.RaiseMatchExited(); GameModeSystem.OnMatchExited(); }
         }
 
         private static void AfterPause() => ModEvents.RaisePaused();
         private static void AfterUnpause() => ModEvents.RaiseResumed();
 
-        // ---- Giocatori ----
+        // ---- Players ----
 
         private static bool BeforeDie(Player __instance, Actor.DeathType deathType, out bool __state)
         {
@@ -154,12 +154,12 @@ namespace Smile
             ModEvents.RaisePowerupStarting(args);
             if (args.Cancel) return false;
             newPowerup = args.Type;
-            // I power-up delle mod non sono nello switch del gioco: li attiva Smile.
+            // Mod power-ups aren't in the game's switch: Smile starts them.
             if (PowerupSystem.Start(__instance, newPowerup)) return false;
             return true;
         }
 
-        // ---- Controlli a ogni frame ----
+        // ---- Checks on every frame ----
 
         public static void Update()
         {
@@ -183,8 +183,8 @@ namespace Smile
         }
 
         /// <summary>
-        /// Il gioco toglie i power-up in molti punti diversi (scadenza, morte, limite massimo...):
-        /// confrontare lo stato a ogni frame è più affidabile che agganciarli tutti.
+        /// The game removes power-ups in many different places (expiry, death, maximum number...):
+        /// comparing the state on every frame is more reliable than hooking them all.
         /// </summary>
         private static void WatchPowers(List<Player> players)
         {

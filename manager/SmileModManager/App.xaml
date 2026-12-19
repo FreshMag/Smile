@@ -3,83 +3,83 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnMainWindowClose">
   <Application.Resources>
-    <SolidColorBrush x:Key="Giallo" Color="#FFC72C" />
-    <SolidColorBrush x:Key="GialloScuro" Color="#F0B000" />
-    <SolidColorBrush x:Key="Inchiostro" Color="#2A2118" />
-    <SolidColorBrush x:Key="Grigio" Color="#655D55" />
-    <SolidColorBrush x:Key="Fumo" Color="#EDF1F0" />
-    <SolidColorBrush x:Key="Alga" Color="#0F7173" />
-    <SolidColorBrush x:Key="AlgaScura" Color="#0A5658" />
-    <SolidColorBrush x:Key="Anguria" Color="#C4203A" />
-    <FontFamily x:Key="Titoli">Bahnschrift, Segoe UI</FontFamily>
+    <SolidColorBrush x:Key="Yellow" Color="#FFC72C" />
+    <SolidColorBrush x:Key="DarkYellow" Color="#F0B000" />
+    <SolidColorBrush x:Key="Ink" Color="#2A2118" />
+    <SolidColorBrush x:Key="Gray" Color="#655D55" />
+    <SolidColorBrush x:Key="Smoke" Color="#EDF1F0" />
+    <SolidColorBrush x:Key="Seaweed" Color="#0F7173" />
+    <SolidColorBrush x:Key="DarkSeaweed" Color="#0A5658" />
+    <SolidColorBrush x:Key="Watermelon" Color="#C4203A" />
+    <FontFamily x:Key="Headings">Bahnschrift, Segoe UI</FontFamily>
 
-    <Style x:Key="Fuoco">
+    <Style x:Key="FocusRing">
       <Setter Property="Control.Template">
         <Setter.Value>
-          <ControlTemplate><Rectangle Margin="-3" RadiusX="10" RadiusY="10" Stroke="{StaticResource Inchiostro}" StrokeThickness="2" /></ControlTemplate>
+          <ControlTemplate><Rectangle Margin="-3" RadiusX="10" RadiusY="10" Stroke="{StaticResource Ink}" StrokeThickness="2" /></ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
 
     <Style x:Key="H1" TargetType="TextBlock">
-      <Setter Property="FontFamily" Value="{StaticResource Titoli}" />
+      <Setter Property="FontFamily" Value="{StaticResource Headings}" />
       <Setter Property="FontSize" Value="34" />
       <Setter Property="FontWeight" Value="Bold" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style x:Key="H2" TargetType="TextBlock">
-      <Setter Property="FontFamily" Value="{StaticResource Titoli}" />
+      <Setter Property="FontFamily" Value="{StaticResource Headings}" />
       <Setter Property="FontSize" Value="19" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
-    <Style x:Key="Testo" TargetType="TextBlock">
+    <Style x:Key="Body" TargetType="TextBlock">
       <Setter Property="FontSize" Value="14.5" />
       <Setter Property="LineHeight" Value="22" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="MaxWidth" Value="620" />
       <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
-    <Style x:Key="Nota" TargetType="TextBlock" BasedOn="{StaticResource Testo}">
+    <Style x:Key="Note" TargetType="TextBlock" BasedOn="{StaticResource Body}">
       <Setter Property="FontSize" Value="13.5" />
       <Setter Property="LineHeight" Value="20" />
-      <Setter Property="Foreground" Value="{StaticResource Grigio}" />
+      <Setter Property="Foreground" Value="{StaticResource Gray}" />
     </Style>
 
-    <!-- Azione principale: pieno. Azione normale: fumo. Azione che toglie qualcosa: rosso. -->
+    <!-- Main action: solid. Normal action: smoke. Action that removes something: red. -->
     <Style TargetType="Button">
-      <Setter Property="Background" Value="{StaticResource Fumo}" />
-      <Setter Property="Foreground" Value="{StaticResource Inchiostro}" />
+      <Setter Property="Background" Value="{StaticResource Smoke}" />
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
       <Setter Property="FontSize" Value="14" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding" Value="16,9" />
-      <Setter Property="FocusVisualStyle" Value="{StaticResource Fuoco}" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Grid>
-              <Border x:Name="Fondo" CornerRadius="8" Background="{TemplateBinding Background}" />
-              <Border x:Name="Velo" CornerRadius="8" Background="{StaticResource Inchiostro}" Opacity="0" />
+              <Border x:Name="Back" CornerRadius="8" Background="{TemplateBinding Background}" />
+              <Border x:Name="Veil" CornerRadius="8" Background="{StaticResource Ink}" Opacity="0" />
               <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
             </Grid>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Velo" Property="Opacity" Value="0.08" /></Trigger>
-              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Velo" Property="Opacity" Value="0.18" /></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Veil" Property="Opacity" Value="0.08" /></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Veil" Property="Opacity" Value="0.18" /></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45" /></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
-    <Style x:Key="Principale" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="Background" Value="{StaticResource Alga}" />
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="{StaticResource Seaweed}" />
       <Setter Property="Foreground" Value="White" />
     </Style>
-    <Style x:Key="Toglie" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="Foreground" Value="{StaticResource Anguria}" />
+    <Style x:Key="Destructive" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Foreground" Value="{StaticResource Watermelon}" />
     </Style>
-    <Style x:Key="SuGiallo" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="Background" Value="{StaticResource GialloScuro}" />
+    <Style x:Key="OnYellow" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="{StaticResource DarkYellow}" />
     </Style>
 
     <Style TargetType="ScrollBar">
@@ -91,7 +91,7 @@
               <Track.Thumb>
                 <Thumb>
                   <Thumb.Template>
-                    <ControlTemplate TargetType="Thumb"><Border Margin="2" CornerRadius="3" Background="{StaticResource Inchiostro}" Opacity="0.3" /></ControlTemplate>
+                    <ControlTemplate TargetType="Thumb"><Border Margin="2" CornerRadius="3" Background="{StaticResource Ink}" Opacity="0.3" /></ControlTemplate>
                   </Thumb.Template>
                 </Thumb>
               </Track.Thumb>
@@ -110,7 +110,7 @@
                   <Track.Thumb>
                     <Thumb>
                       <Thumb.Template>
-                        <ControlTemplate TargetType="Thumb"><Border Margin="2" CornerRadius="3" Background="{StaticResource Inchiostro}" Opacity="0.3" /></ControlTemplate>
+                        <ControlTemplate TargetType="Thumb"><Border Margin="2" CornerRadius="3" Background="{StaticResource Ink}" Opacity="0.3" /></ControlTemplate>
                       </Thumb.Template>
                     </Thumb>
                   </Track.Thumb>

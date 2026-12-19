@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 
 namespace Smile
 {
-    /// <summary><c>Mods\mods.json</c>: ordine di caricamento e stato attiva/disattiva di ogni mod.</summary>
+    /// <summary><c>Mods\mods.json</c>: load order and on/off state of every mod.</summary>
     internal sealed class ModListFile
     {
         internal sealed class Entry
@@ -28,10 +28,10 @@ namespace Smile
             }
             catch (Exception e)
             {
-                // Il file illeggibile viene conservato: contiene le scelte dell'utente.
-                string copy = path + ".rotto";
+                // The unreadable file is kept: it holds the user's choices.
+                string copy = path + ".broken";
                 try { File.Copy(path, copy, true); } catch (IOException) { }
-                warn("mods.json illeggibile (" + e.Message + "): riparto da zero, copia in " + copy);
+                warn("mods.json is unreadable (" + e.Message + "): starting over, copy kept in " + copy);
                 return new ModListFile();
             }
         }
@@ -41,7 +41,7 @@ namespace Smile
 
     internal static class SafeFile
     {
-        /// <summary>Scrive su un file temporaneo e poi sostituisce, così un'interruzione non lascia file a metà.</summary>
+        /// <summary>Writes to a temporary file and then swaps it in, so an interruption never leaves a half-written file.</summary>
         public static void WriteAllText(string path, string text)
         {
             string tmp = path + ".tmp";

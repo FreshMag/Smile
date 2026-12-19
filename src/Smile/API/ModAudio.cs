@@ -10,16 +10,16 @@ using UnityEngine;
 namespace Smile.API
 {
     /// <summary>
-    /// Suoni e musica. Il gioco usa FMOD; i file delle mod (wav, ogg, mp3, flac) passano dallo stesso motore
-    /// e seguono i volumi scelti nelle opzioni.
+    /// Sounds and music. The game uses FMOD; mod files (wav, ogg, mp3, flac) go through the same engine
+    /// and follow the volumes chosen in the options.
     /// </summary>
     public sealed class ModAudio
     {
         private readonly ModContext context;
         internal ModAudio(ModContext context) { this.context = context; }
 
-        /// <summary>Suona un file della mod (percorso dentro <c>assets/</c>).</summary>
-        /// <returns>Suono in corso, da fermare con <see cref="PlayingSound.Stop"/>.</returns>
+        /// <summary>Plays one of the mod's files (path inside <c>assets/</c>).</summary>
+        /// <returns>The playing sound, to be stopped with <see cref="PlayingSound.Stop"/>.</returns>
         public PlayingSound Play(string file, float volume = 1f, bool loop = false)
         {
             var sound = AudioSystem.Start(AudioSystem.Load(context, file), volume, loop, false);
@@ -27,7 +27,7 @@ namespace Smile.API
             return sound;
         }
 
-        /// <summary>Suona un evento del gioco, es. <c>event:/ui/on</c>.</summary>
+        /// <summary>Plays a game event, e.g. <c>event:/ui/on</c>.</summary>
         public void PlayGameSound(string eventPath, Vector3? position = null)
         {
             if (position.HasValue) Game.Sound.PlayOneShotAt(eventPath, position.Value);
@@ -35,8 +35,8 @@ namespace Smile.API
         }
 
         /// <summary>
-        /// Usa un file della mod al posto di un suono o di una musica del gioco.
-        /// Stesso effetto senza codice: <c>assets/replace/sounds/ui/on.wav</c> sostituisce <c>event:/ui/on</c>.
+        /// Uses one of the mod's files instead of a game sound or piece of music.
+        /// Same effect without code: <c>assets/replace/sounds/ui/on.wav</c> replaces <c>event:/ui/on</c>.
         /// </summary>
         public void Replace(string eventPath, string file, float volume = 1f)
         {
@@ -47,7 +47,7 @@ namespace Smile.API
                 File = AudioSystem.Load(context, file),
                 Volume = volume,
                 Music = eventPath.StartsWith("event:/music/"),
-                // Musiche e suoni continui ricominciano finché il gioco non li ferma.
+                // Music and continuous sounds start over until the game stops them.
                 Loop = eventPath.StartsWith("event:/music/") && !eventPath.Contains("sting")
                        || eventPath.StartsWith("event:/atmos/") || eventPath.EndsWith("_loop"),
             };
@@ -55,8 +55,8 @@ namespace Smile.API
             context.OnUndo(() => AudioSystem.Remove(entry));
         }
 
-        /// <summary>Aggiunge un brano a quelli che si alternano durante le partite.</summary>
-        /// <param name="onlyMods">Se vero, le musiche originali vengono saltate finché la mod è attiva.</param>
+        /// <summary>Adds a track to the ones that alternate during matches.</summary>
+        /// <param name="onlyMods">If true, the original music is skipped while the mod is on.</param>
         public void AddMatchMusic(string file, float volume = 1f, bool onlyMods = false)
         {
             var track = new AudioSystem.Replacement
@@ -69,7 +69,7 @@ namespace Smile.API
         }
     }
 
-    /// <summary>Un file della mod in riproduzione.</summary>
+    /// <summary>One of the mod's files being played.</summary>
     public sealed class PlayingSound
     {
         internal AudioSystem.AudioFile File;
@@ -79,7 +79,7 @@ namespace Smile.API
         internal EventInstance Source;
         internal bool FollowsSource;
 
-        /// <summary>Volume da 0 a 1, prima di quello scelto nelle opzioni.</summary>
+        /// <summary>Volume from 0 to 1, before the one chosen in the options.</summary>
         public float Volume { get => BaseVolume; set { BaseVolume = value; Refresh(); } }
         public bool IsPlaying => Channel.isPlaying(out bool playing) == RESULT.OK && playing;
         public void Stop() => Channel.stop();
@@ -121,7 +121,7 @@ namespace Smile.API
             GameHooks.After(typeof(AudioManager), "PlayGameplayMusic", typeof(AudioSystem), nameof(AfterGameplayMusic));
         }
 
-        /// <summary>File di una mod. FMOD lo apre al primo uso: le mod si attivano prima che il motore audio sia pronto.</summary>
+        /// <summary>A mod's file. FMOD opens it on first use: mods are turned on before the audio engine is ready.</summary>
         internal sealed class AudioFile
         {
             private readonly string path;
@@ -135,11 +135,11 @@ namespace Smile.API
                 get
                 {
                     if (open) return sound;
-                    // I file grandi (musiche) vengono letti durante l'ascolto, quelli piccoli tenuti in memoria.
+                    // Large files (music) are streamed, small ones are kept in memory.
                     bool stream = new FileInfo(path).Length > 1024 * 1024;
                     var mode = MODE._2D | MODE.LOOP_OFF | (stream ? MODE.CREATESTREAM : MODE.CREATESAMPLE);
                     var result = RuntimeManager.CoreSystem.createSound(path, mode, out sound);
-                    if (result != RESULT.OK) throw new InvalidDataException("Audio non leggibile (" + result + "): " + Path.GetFileName(path));
+                    if (result != RESULT.OK) throw new InvalidDataException("Unreadable audio (" + result + "): " + Path.GetFileName(path));
                     open = true;
                     return sound;
                 }
@@ -156,7 +156,7 @@ namespace Smile.API
         public static PlayingSound Start(AudioFile file, float volume, bool loop, bool music)
         {
             var result = RuntimeManager.CoreSystem.playSound(file.Sound, default(ChannelGroup), true, out var channel);
-            if (result != RESULT.OK) throw new InvalidOperationException("Riproduzione non riuscita: " + result);
+            if (result != RESULT.OK) throw new InvalidOperationException("Playback failed: " + result);
             channel.setMode(loop ? MODE.LOOP_NORMAL : MODE.LOOP_OFF);
             channel.setLoopCount(loop ? -1 : 0);
             var p = new PlayingSound { File = file, Channel = channel, BaseVolume = volume, Music = music };
@@ -166,7 +166,7 @@ namespace Smile.API
             return p;
         }
 
-        // ---- Sostituzioni ----
+        // ---- Replacements ----
 
         public static void Add(Replacement r) { replacements.Add(r); guidsReady = false; }
         public static void AddTrack(Replacement track) => tracks.Add(track);
@@ -184,7 +184,7 @@ namespace Smile.API
             StopAll(track.File);
         }
 
-        /// <summary>Ferma un file e ridà voce all'evento originale che copriva.</summary>
+        /// <summary>Stops a file and gives its voice back to the original event it was covering.</summary>
         private static void StopAll(AudioFile file)
         {
             foreach (var p in playing)
@@ -199,11 +199,11 @@ namespace Smile.API
         {
             byGuid.Clear();
             guidsReady = true;
-            // Nell'ordine di caricamento: l'ultima mod vince.
+            // In load order: the last mod wins.
             foreach (var r in replacements)
             {
                 if (RuntimeManager.StudioSystem.lookupID(r.Path, out Guid id) == RESULT.OK) byGuid[id] = r;
-                else r.Owner.Log.Warn("Suono del gioco inesistente: " + r.Path);
+                else r.Owner.Log.Warn("No such game sound: " + r.Path);
             }
         }
 
@@ -222,8 +222,8 @@ namespace Smile.API
         }
 
         /// <summary>
-        /// L'evento originale resta attivo ma muto: così il gioco continua a controllarlo (pause, fine round...)
-        /// e il file della mod ne segue la durata.
+        /// The original event stays active but muted: the game keeps controlling it (pauses, end of round...)
+        /// and the mod's file follows its duration.
         /// </summary>
         private static void Cover(EventInstance source, Replacement r)
         {
@@ -247,7 +247,7 @@ namespace Smile.API
             if (tracks.Count == 0) return;
             int vanilla = tracks.Any(t => t.OnlyMods) ? 0 : __instance.gameplayMusicPlaylist.Count;
             int pick = UnityEngine.Random.Range(0, tracks.Count + vanilla);
-            // PlayGameplayMusic ferma le musiche e poi crea un solo evento: quello del brano.
+            // PlayGameplayMusic stops the music and then creates a single event: the one for the track.
             if (pick < tracks.Count) nextTrack = tracks[pick];
         }
 
@@ -264,7 +264,7 @@ namespace Smile.API
                     var state = PLAYBACK_STATE.STOPPED;
                     bool alive = p.Source.isValid() && p.Source.getPlaybackState(out state) == RESULT.OK
                                  && state != PLAYBACK_STATE.STOPPING && state != PLAYBACK_STATE.STOPPED;
-                    // Un evento appena creato risulta fermo finché il gioco non lo avvia.
+                    // A newly created event counts as stopped until the game starts it.
                     if (!alive && p.Channel.getPosition(out uint ms, TIMEUNIT.MS) == RESULT.OK && ms > 250) { p.Stop(); continue; }
                     if (alive && p.Source.getPaused(out bool paused) == RESULT.OK) p.Channel.setPaused(paused);
                 }

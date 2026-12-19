@@ -1,7 +1,0 @@
-{
-  "run": "Corri",
-  "speed": "Velocità",
-  "speed.help": "Rispetto alla camminata normale. Si somma al power-up della velocità.",
-  "trail": "Scia",
-  "trail.help": "Mostra una scia dietro a chi corre."
-}

@@ -8,8 +8,8 @@ using Newtonsoft.Json.Linq;
 namespace Smile.API
 {
     /// <summary>
-    /// Impostazioni della mod. Si definiscono in <see cref="ModBase.OnLoad"/>; Smile le salva in
-    /// <c>config.json</c> e crea da solo la pagina nel menu Mods. Con <see cref="ConfigMenu.Menu"/> si dividono in sotto-menù.
+    /// The mod's settings. Define them in <see cref="ModBase.OnLoad"/>; Smile saves them in
+    /// <c>config.json</c> and builds their page in the Mods menu. <see cref="ConfigMenu.Menu"/> splits them into submenus.
     /// </summary>
     public sealed class ModConfig : ConfigMenu
     {
@@ -25,25 +25,25 @@ namespace Smile.API
             stored = new JObject();
             if (!File.Exists(path)) return;
             try { stored = JObject.Parse(File.ReadAllText(path)); }
-            catch (JsonException e) { context.Log.Warn("config.json illeggibile, uso i valori iniziali: " + e.Message); }
+            catch (JsonException e) { context.Log.Warn("config.json is unreadable, using the defaults: " + e.Message); }
         }
 
-        /// <summary>Tutte le impostazioni, anche quelle dei sotto-menù, nell'ordine in cui sono state definite.</summary>
+        /// <summary>Every setting, including the ones in submenus, in the order they were defined.</summary>
         public IReadOnlyList<ConfigEntry> Entries => entries;
 
-        /// <summary>Valore salvato ma non mostrato nel menu: punteggi, sblocchi, qualsiasi oggetto serializzabile in JSON.</summary>
+        /// <summary>Value that is saved but not shown in the menu: scores, unlocks, any object that can be serialized to JSON.</summary>
         public ConfigEntry<T> Hidden<T>(string key, T initial) =>
             Register(new ConfigEntry<T>(this, key, initial, key, null, new T[0], v => Convert.ToString(v)) { Visible = false });
 
         internal ConfigEntry<T> Register<T>(ConfigEntry<T> entry)
         {
-            if (entries.Any(e => e.Key == entry.Key)) throw new ArgumentException("Impostazione già definita: " + entry.Key);
+            if (entries.Any(e => e.Key == entry.Key)) throw new ArgumentException("Setting already defined: " + entry.Key);
             if (stored.TryGetValue(entry.Key, out var token))
             {
                 try { entry.Load(token.ToObject<T>(Serializer)); }
                 catch (Exception e) when (e is JsonException || e is FormatException || e is ArgumentException || e is InvalidCastException || e is OverflowException)
                 {
-                    Context.Log.Warn("Valore non valido per \"" + entry.Key + "\", uso quello iniziale");
+                    Context.Log.Warn("Invalid value for \"" + entry.Key + "\", using the default");
                 }
             }
             entries.Add(entry);
@@ -54,28 +54,28 @@ namespace Smile.API
         {
             stored[entry.Key] = entry.ToToken();
             Save();
-            Context.Run("modifica di " + entry.Key, notify);
+            Context.Run("change of " + entry.Key, notify);
         }
 
-        /// <summary>Salva subito. Serve solo dopo aver modificato dall'interno un oggetto di <see cref="Hidden{T}"/>.</summary>
+        /// <summary>Saves right away. Only needed after changing the inside of an object from <see cref="Hidden{T}"/>.</summary>
         public void Save()
         {
             foreach (var e in entries) stored[e.Key] = e.ToToken();
             try { SafeFile.WriteAllText(path, stored.ToString(Formatting.Indented)); }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
-                Context.Log.Error("Impossibile salvare config.json: " + e.Message);
+                Context.Log.Error("Could not save config.json: " + e.Message);
             }
         }
 
-        /// <summary>Gli enum sono scritti per nome, così il file resta leggibile.</summary>
+        /// <summary>Enums are written by name, so the file stays readable.</summary>
         internal static readonly JsonSerializer Serializer = JsonSerializer.Create(new JsonSerializerSettings
         {
             Converters = { new Newtonsoft.Json.Converters.StringEnumConverter() }
         });
     }
 
-    /// <summary>Impostazione senza tipo, usata dalle pagine del menu.</summary>
+    /// <summary>Untyped setting, used by the menu pages.</summary>
     public abstract class ConfigEntry : ConfigItem
     {
         public string Key { get; protected set; }
@@ -85,11 +85,11 @@ namespace Smile.API
         internal abstract int OptionIndex { get; set; }
         internal abstract string OptionText(int index);
         internal abstract JToken ToToken();
-        /// <summary>Torna al valore iniziale.</summary>
+        /// <summary>Goes back to the default value.</summary>
         public abstract void Reset();
     }
 
-    /// <summary>Impostazione di una mod. Si usa come se fosse il valore: <c>if (attivo) ...</c></summary>
+    /// <summary>A mod's setting. Use it as if it were the value: <c>if (enabled) ...</c></summary>
     public sealed class ConfigEntry<T> : ConfigEntry
     {
         private readonly ModConfig owner;
@@ -113,7 +113,7 @@ namespace Smile.API
 
         public T Initial { get; }
 
-        /// <summary>Chiamato dopo ogni modifica, con il nuovo valore.</summary>
+        /// <summary>Called after every change, with the new value.</summary>
         public event Action<T> Changed;
 
         public T Value

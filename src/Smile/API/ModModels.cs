@@ -3,10 +3,10 @@ using UnityEngine;
 
 namespace Smile.API
 {
-    /// <summary>Punti del personaggio a cui agganciare un modello.</summary>
+    /// <summary>Points of a character that a model can be attached to.</summary>
     public enum BodyPart { Head, Face, Neck, LeftHand, RightHand, Hip }
 
-    /// <summary>Modelli 3D: oggetti in scena, accessori, aspetto dei personaggi.</summary>
+    /// <summary>3D models: objects in the scene, accessories, character looks.</summary>
     public sealed class ModModels
     {
         private readonly ModContext context;
@@ -16,8 +16,8 @@ namespace Smile.API
         internal ModModels(ModContext context) { this.context = context; }
 
         /// <summary>
-        /// Crea un oggetto visibile da una mesh, con lo stesso materiale "cartoon" dei cappelli del gioco.
-        /// Il piano di gioco è X/Y; Z negativo è verso l'alto, cioè verso la telecamera.
+        /// Creates a visible object from a mesh, with the same "cartoon" material as the game's hats.
+        /// The playing field is the X/Y plane; negative Z points up, towards the camera.
         /// </summary>
         public GameObject Create(Mesh mesh, Texture2D texture = null, Color? color = null)
         {
@@ -33,7 +33,7 @@ namespace Smile.API
         private static Material ToonMaterial() =>
             Game.Manager.GetHat(HatType.Chef).hatPrefab.GetComponentInChildren<Renderer>(true).sharedMaterial;
 
-        /// <summary>Aggancia una copia di un oggetto a un personaggio. Segue le animazioni e sparisce con la mod.</summary>
+        /// <summary>Attaches a copy of an object to a character. It follows the animations and disappears with the mod.</summary>
         public GameObject Attach(Player player, GameObject model, BodyPart part,
             Vector3 offset = default, Vector3 rotation = default, float scale = 1f)
         {
@@ -65,7 +65,7 @@ namespace Smile.API
             foreach (Transform child in t) SetLayer(child, layer);
         }
 
-        /// <summary>Ingrandisce o rimpicciolisce il personaggio (solo l'aspetto: le collisioni non cambiano). 1 = normale.</summary>
+        /// <summary>Makes the character larger or smaller (looks only: collisions don't change). 1 = normal.</summary>
         public void SetScale(Player player, float factor)
         {
             var character = player.character;
@@ -78,8 +78,8 @@ namespace Smile.API
         }
 
         /// <summary>
-        /// Cambia la texture del corpo di un solo giocatore; <c>null</c> per tornare all'originale.
-        /// Per cambiare un personaggio ovunque si usa <see cref="ModAssets.ReplaceTexture"/>.
+        /// Changes the body texture of a single player; <c>null</c> goes back to the original.
+        /// To change a character everywhere, use <see cref="ModAssets.ReplaceTexture"/>.
         /// </summary>
         public void SetSkin(Player player, Texture2D texture)
         {

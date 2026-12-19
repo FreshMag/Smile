@@ -6,42 +6,42 @@ using UnityEngine.UI;
 
 namespace Smile.API
 {
-    /// <summary>Power-up creato da una mod.</summary>
+    /// <summary>Power-up created by a mod.</summary>
     public sealed class CustomPowerup
     {
         internal ModContext Owner;
 
-        /// <summary>Nome interno, unico nella mod.</summary>
+        /// <summary>Internal name, unique within the mod.</summary>
         public string Id { get; internal set; }
-        /// <summary>Nome mostrato quando si raccoglie (o chiave di traduzione).</summary>
+        /// <summary>Name shown when it is picked up (or translation key).</summary>
         public string Name { get; internal set; }
-        /// <summary>Valore assegnato da Smile: si usa con <c>player.Has(...)</c> e <c>player.StartPowerup(...)</c>.</summary>
+        /// <summary>Value assigned by Smile: use it with <c>player.Has(...)</c> and <c>player.StartPowerup(...)</c>.</summary>
         public PowerupType Type { get; internal set; }
 
         public Sprite Icon { get; set; }
         public Color Color { get; set; } = Color.white;
-        /// <summary>Quante volte compare nel sorteggio. Quelli del gioco valgono 1; 0 = mai.</summary>
+        /// <summary>How often it is drawn. The game's own power-ups weigh 1; 0 = never.</summary>
         public int Weight { get; set; } = 1;
-        /// <summary>Secondi di durata; 0 = fino alla fine del round o alla morte, come quelli del gioco.</summary>
+        /// <summary>Duration in seconds; 0 = until the round ends or the player dies, like the game's own.</summary>
         public float Duration { get; set; }
 
-        /// <summary>Raccolto.</summary>
+        /// <summary>Picked up.</summary>
         public Action<Player> OnStart { get; set; }
-        /// <summary>A ogni frame, per ogni giocatore vivo che lo possiede.</summary>
+        /// <summary>Every frame, for each living player who has it.</summary>
         public Action<Player> OnUpdate { get; set; }
-        /// <summary>Finito: scaduto, perso con la morte o scalzato da un altro.</summary>
+        /// <summary>Over: expired, lost on death or pushed out by another one.</summary>
         public Action<Player> OnEnd { get; set; }
     }
 
-    /// <summary>Power-up personalizzati e sorteggio di quelli esistenti.</summary>
+    /// <summary>Custom power-ups, and how often the existing ones are drawn.</summary>
     public sealed class ModPowerups
     {
         private readonly ModContext context;
         internal ModPowerups(ModContext context) { this.context = context; }
 
-        /// <summary>Crea un power-up e lo aggiunge al sorteggio delle partite.</summary>
+        /// <summary>Creates a power-up and adds it to the ones drawn during matches.</summary>
         /// <example><code>
-        /// var p = Powerups.Add("gigante", "Gigante!", Assets.LoadSprite("gigante.png"), Color.magenta);
+        /// var p = Powerups.Add("giant", "Giant!", Assets.LoadSprite("giant.png"), Color.magenta);
         /// p.OnStart = player => Models.SetScale(player, 1.5f);
         /// p.OnEnd = player => Models.SetScale(player, 1f);
         /// </code></example>
@@ -54,14 +54,14 @@ namespace Smile.API
             return power;
         }
 
-        /// <summary>Cambia la frequenza di un power-up del gioco: 0 = escluso, 1 = normale, 3 = tre volte più frequente.</summary>
+        /// <summary>Changes how often one of the game's power-ups appears: 0 = never, 1 = normal, 3 = three times as often.</summary>
         public void SetWeight(PowerupType type, int weight)
         {
             PowerupSystem.SetWeight(context, type, weight);
             context.OnUndo(() => PowerupSystem.SetWeight(context, type, -1));
         }
 
-        /// <summary>Dà subito un power-up, con icona e suono come se fosse stato raccolto.</summary>
+        /// <summary>Gives a power-up right away, with icon and sound, as if it had been picked up.</summary>
         public void Give(Player player, PowerupType type)
         {
             if (player.alertBar != null) player.alertBar.ShowPowerup(type);
@@ -69,14 +69,14 @@ namespace Smile.API
             player.StartPowerup(type);
         }
 
-        /// <summary>Toglie un power-up.</summary>
+        /// <summary>Removes a power-up.</summary>
         public void Remove(Player player, PowerupType type)
         {
             player.activePowerup &= ~type;
             player.powerupHistory.Remove(type);
         }
 
-        /// <summary>Fa comparire un power-up in campo. Con <see cref="PowerupType.None"/> è a sorpresa, come quelli normali.</summary>
+        /// <summary>Spawns a power-up on the map. With <see cref="PowerupType.None"/> it is a surprise, like the normal ones.</summary>
         public Powerup Spawn(Vector2 position, PowerupType type = PowerupType.None)
         {
             var go = UnityEngine.Object.Instantiate(Game.Manager.powerupPrefab, position, Quaternion.identity);
@@ -89,7 +89,7 @@ namespace Smile.API
 
     internal static class PowerupSystem
     {
-        // I bit fino a 0x10000 sono del gioco; il bit del segno resta fuori.
+        // Bits up to 0x10000 belong to the game; the sign bit is left out.
         private const int FirstBit = 17, LastBit = 30;
 
         private sealed class WeightChange { public ModContext Owner; public PowerupType Type; public int Weight; }
@@ -112,18 +112,18 @@ namespace Smile.API
 
         public static CustomPowerup Register(ModContext owner, string id, string name)
         {
-            if (all.Any(p => p.Owner == owner && p.Id == id)) throw new ArgumentException("Power-up già aggiunto: " + id);
+            if (all.Any(p => p.Owner == owner && p.Id == id)) throw new ArgumentException("Power-up already added: " + id);
             var power = new CustomPowerup { Owner = owner, Id = id, Name = name, Type = PickBit(owner.Manifest.Id + "/" + id) };
             all.Add(power);
             return power;
         }
 
-        /// <summary>Chi viene riattivato ritrova lo stesso bit; quelli di mod spente si riusano solo quando gli altri finiscono.</summary>
+        /// <summary>A power-up that is turned back on gets the same bit; bits of disabled mods are reused only once the others run out.</summary>
         private static PowerupType PickBit(string key)
         {
             var bits = Enumerable.Range(FirstBit, LastBit - FirstBit + 1).Select(b => (PowerupType)(1 << b))
                 .Where(t => all.All(p => p.Type != t)).ToList();
-            if (bits.Count == 0) throw new InvalidOperationException("Troppi power-up di mod attivi insieme (massimo 14)");
+            if (bits.Count == 0) throw new InvalidOperationException("Too many mod power-ups active at once (14 at most)");
             var pick = bits.FirstOrDefault(t => reserved.TryGetValue(t, out var k) && k == key);
             if (pick == PowerupType.None) pick = bits.FirstOrDefault(t => !reserved.ContainsKey(t));
             if (pick == PowerupType.None) pick = bits[0];
@@ -160,10 +160,10 @@ namespace Smile.API
 
         private static void End(CustomPowerup power, Player player)
         {
-            if (power.OnEnd != null) power.Owner.Run("fine di " + power.Id, () => power.OnEnd(player));
+            if (power.OnEnd != null) power.Owner.Run("end of " + power.Id, () => power.OnEnd(player));
         }
 
-        /// <returns>Vero se il power-up è di una mod, e quindi è già stato avviato qui.</returns>
+        /// <returns>True if the power-up belongs to a mod, and has therefore been started here.</returns>
         public static bool Start(Player player, PowerupType type)
         {
             var power = Find(type);
@@ -174,7 +174,7 @@ namespace Smile.API
             {
                 player.activePowerup |= type;
                 player.powerupHistory.Add(type);
-                // Stesso limite dei power-up del gioco: il più vecchio lascia il posto.
+                // Same limit as the game's power-ups: the oldest one makes room.
                 if (player.powerupHistory.Count > player.maxActivePowerups)
                 {
                     player.activePowerup &= ~player.powerupHistory[0];
@@ -183,11 +183,11 @@ namespace Smile.API
             }
             timers.RemoveAll(t => t.Player == player && t.Power == power);
             if (power.Duration > 0) timers.Add(new Timer { Player = player, Power = power, End = Time.time + power.Duration });
-            if (!had && power.OnStart != null) power.Owner.Run("avvio di " + power.Id, () => power.OnStart(player));
+            if (!had && power.OnStart != null) power.Owner.Run("start of " + power.Id, () => power.OnStart(player));
             return true;
         }
 
-        /// <summary>Chiamato da GameHooks quando il bit sparisce dal giocatore.</summary>
+        /// <summary>Called by GameHooks when the bit disappears from the player.</summary>
         public static void OnEnded(Player player, PowerupType type)
         {
             var power = Find(type);
@@ -216,17 +216,17 @@ namespace Smile.API
                 {
                     if (player == null || !player.IsAlive() || !player.Has(power.Type)) continue;
                     try { power.OnUpdate(player); }
-                    catch (Exception e) { power.Owner.Owner.ReportError("aggiornamento di " + power.Id, e); }
+                    catch (Exception e) { power.Owner.Owner.ReportError("update of " + power.Id, e); }
                 }
             }
         }
 
-        // ---- Agganci al gioco ----
+        // ---- Hooks into the game ----
 
         private static void AfterBuildPossible(LevelManager __instance)
         {
             var pool = __instance.possiblePowerups;
-            // Elenco vuoto = power-up disattivati nelle regole della partita: si rispetta la scelta.
+            // Empty list = power-ups turned off in the match rules: that choice is respected.
             if (pool.Count == 0) return;
             var original = new List<PowerupType>(pool);
             foreach (var w in weights)
@@ -237,7 +237,7 @@ namespace Smile.API
             }
             foreach (var power in all)
                 for (int i = 0; i < power.Weight; i++) pool.Add(power.Type);
-            // Il gioco non regge un sorteggio senza elementi.
+            // The game can't handle a draw with no candidates.
             if (pool.Count == 0) pool.AddRange(original);
         }
 

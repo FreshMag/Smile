@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Smile.UI
 {
-    /// <summary>Pulsanti aggiunti al menu principale e al menu di pausa.</summary>
+    /// <summary>Buttons added to the main menu and the pause menu.</summary>
     internal static class MenuButtons
     {
         public static UIButton AddMain(string label, Action clicked)
@@ -17,11 +17,11 @@ namespace Smile.UI
             var menu = (UIMenuMain)Game.Menus.GetMenu(UIMenuBase.MenuType.Main);
             var content = menu.transform.Find("Wrapper/Content");
             var template = content.Find("BTN_Options");
-            // Dopo Opzioni e dopo gli altri pulsanti già aggiunti.
+            // After Options and after any other buttons already added.
             int at = template.GetSiblingIndex() + 1;
             while (content.GetChild(at).name.StartsWith("MOD_")) at++;
             var button = Copy(template, label, clicked, at);
-            // Il menu fa comparire i pulsanti uno alla volta e riattiva i comandi con l'ultimo: il nuovo va messo prima.
+            // The menu reveals its buttons one at a time and gives control back with the last one: the new one must come before it.
             menu.delayedTransforms = InsertAfter(menu.delayedTransforms, (RectTransform)content.GetChild(at - 1), (RectTransform)button.transform);
             menu.rightSideButtons = InsertAfter(menu.rightSideButtons, content.GetChild(at - 1).GetComponent<Selectable>(), button);
             Arrange(content);
@@ -32,7 +32,7 @@ namespace Smile.UI
         private const float ButtonHeight = 93f;
         private static float? originalY;
 
-        /// <summary>Ricollega le frecce e, se i pulsanti sono tanti, fa crescere la colonna verso l'alto.</summary>
+        /// <summary>Links the arrows again and, when there are many buttons, makes the column grow upwards.</summary>
         private static void Arrange(Transform content)
         {
             content.GetComponent<UINavigationRefresher>().RefreshNavigation();

@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Compila un singolo script di collaudo: dotnet build -p:ScriptFile=... -p:ScriptName=... -->
+  <!-- Builds a single test script: dotnet build -p:ScriptFile=... -p:ScriptName=... -->
   <PropertyGroup>
     <AssemblyName>$(ScriptName)</AssemblyName>
     <RootNamespace>FuScript</RootNamespace>

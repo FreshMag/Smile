@@ -4,7 +4,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
-/// <summary>Avvio di partite e tasti veri per gli script di collaudo.</summary>
+/// <summary>Starts matches and presses real keys for the test scripts.</summary>
 public static class M
 {
     public static IEnumerator ToMainMenu()
@@ -18,7 +18,7 @@ public static class M
         yield return T.Wait(2f);
     }
 
-    /// <summary>Un giocatore umano sul primo posto della lobby, più alcuni bot.</summary>
+    /// <summary>One human player in the first lobby seat, plus some bots.</summary>
     public static IEnumerator FillLobby(int bots)
     {
         var ui = Singleton<UIManager>.Instance;
@@ -50,17 +50,17 @@ public static class M
         ui.PopAllMenus();
         for (int i = 0; i < 80 && Singleton<GameManager>.Instance.gameState != GameManager.GameState.Playing; i++) yield return T.Wait(0.25f);
         yield return T.Wait(0.5f);
-        // Schermata dei comandi e conto alla rovescia.
+        // Controls screen and countdown.
         while (ui.GetCurrentMenu() != null) { yield return T.Wait(0.5f); T.Submit(); yield return T.Wait(1f); }
         var gm = Singleton<GameManager>.Instance;
         for (int i = 0; i < 40 && (gm.gameState != GameManager.GameState.Playing || !Human.playerInput.inputIsEnabled); i++) yield return T.Wait(0.25f);
         yield return T.Wait(2.5f);
-        T.Say("partita: " + Singleton<GameManager>.Instance.gameState + " giocatori " + Singleton<GameManager>.Instance.players.Count);
+        T.Say("match: " + Singleton<GameManager>.Instance.gameState + " players " + Singleton<GameManager>.Instance.players.Count);
     }
 
     public static Player Human => Singleton<GameManager>.Instance.players.First(p => p.playerType == PlayerType.Human);
 
-    /// <summary>Ferma i bot, così la prova non dipende da loro.</summary>
+    /// <summary>Stops the bots, so that the test doesn't depend on them.</summary>
     public static void FreezeBots()
     {
         foreach (var p in Singleton<GameManager>.Instance.players)
@@ -73,7 +73,7 @@ public static class M
     [DllImport("user32.dll")] private static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
     [DllImport("user32.dll")] private static extern uint MapVirtualKey(uint code, uint type);
 
-    /// <summary>Vero solo se la finestra in primo piano è il gioco: altrimenti i tasti finirebbero in un altro programma.</summary>
+    /// <summary>True only if the foreground window is the game: otherwise the keys would go to another program.</summary>
     public static bool Focused
     {
         get { GetWindowThreadProcessId(GetForegroundWindow(), out uint pid); return pid == System.Diagnostics.Process.GetCurrentProcess().Id; }

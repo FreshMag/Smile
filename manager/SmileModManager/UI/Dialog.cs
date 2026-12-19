@@ -5,7 +5,7 @@ using SmileModManager.Core;
 
 namespace SmileModManager.UI
 {
-    /// <summary>Finestra per avvisi, conferme e anteprima di importazione.</summary>
+    /// <summary>Window for messages, confirmations and import previews.</summary>
     internal sealed class Dialog : Window
     {
         private readonly StackPanel body = new StackPanel { Margin = new Thickness(32, 28, 32, 24) };
@@ -21,14 +21,14 @@ namespace SmileModManager.UI
             WindowStartupLocation = Owner != null ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen;
             ShowInTaskbar = Owner == null;
             Background = Brushes.White;
-            SetResourceReference(ForegroundProperty, "Inchiostro");
+            SetResourceReference(ForegroundProperty, "Ink");
             UseLayoutRounding = true;
 
             var head = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
             if (mood != null)
             {
                 var face = new Face { Mood = mood.Value, Width = 44, Height = 44, Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Top };
-                face.SetResourceReference(Face.FillProperty, "Giallo");
+                face.SetResourceReference(Face.FillProperty, "Yellow");
                 head.Children.Add(face);
             }
             var heading = Text(title, "H2");
@@ -65,41 +65,41 @@ namespace SmileModManager.UI
         public static void Tell(Window owner, string title, string text, Mood mood)
         {
             var d = new Dialog(owner, title, mood);
-            d.Add(Text(text, "Testo"));
-            d.AddButton("Ho capito", "Principale", true);
+            d.Add(Text(text, "Body"));
+            d.AddButton("OK", "Primary", true);
             d.ShowDialog();
         }
 
         public static bool Confirm(Window owner, string title, string text, string action, bool removes)
         {
             var d = new Dialog(owner, title, null);
-            d.Add(Text(text, "Testo"));
-            d.AddButton("Annulla", null, false);
-            d.AddButton(action, removes ? "Toglie" : "Principale", true);
+            d.Add(Text(text, "Body"));
+            d.AddButton("Cancel", null, false);
+            d.AddButton(action, removes ? "Destructive" : "Primary", true);
             return d.ShowDialog() == true;
         }
 
-        /// <returns>Null se annullato.</returns>
+        /// <returns>Null if canceled.</returns>
         public static (bool KeepMods, bool RemoveForeign)? Uninstall(Window owner, int mods, string foreign)
         {
-            var d = new Dialog(owner, "Rimuovere Smile dal gioco?", Mood.Asleep);
-            d.Add(Text((foreign.Length > 0 ? "Nel gioco ci sono anche plugin che non sono di Smile." : "Boomerang Fu torna com'era appena installato.") + " I salvataggi del gioco non cambiano.", "Testo"));
+            var d = new Dialog(owner, "Remove Smile from the game?", Mood.Asleep);
+            d.Add(Text((foreign.Length > 0 ? "The game also has plugins that aren't part of Smile." : "Boomerang Fu goes back to how it was when first installed.") + " Your saved games don't change.", "Body"));
             RadioButton keep = null;
             CheckBox others = null;
             if (mods > 0)
             {
-                keep = new RadioButton { IsChecked = true, Margin = new Thickness(0, 16, 0, 0), Content = Text("Conserva le mod: tornano al loro posto se reinstalli Smile", "Testo") };
+                keep = new RadioButton { IsChecked = true, Margin = new Thickness(0, 16, 0, 0), Content = Text("Keep the mods: they go back in place if you reinstall Smile", "Body") };
                 d.Add(keep);
-                d.Add(new RadioButton { Margin = new Thickness(0, 6, 0, 0), Content = Text("Sposta nel Cestino anche le mod e le loro impostazioni", "Testo") });
+                d.Add(new RadioButton { Margin = new Thickness(0, 6, 0, 0), Content = Text("Also move the mods and their settings to the Recycle Bin", "Body") });
             }
             if (foreign.Length > 0)
             {
-                others = new CheckBox { Margin = new Thickness(0, 16, 0, 0), Content = Text("Sposta nel Cestino anche BepInEx e questi plugin: " + foreign, "Testo") };
+                others = new CheckBox { Margin = new Thickness(0, 16, 0, 0), Content = Text("Also move BepInEx and these plugins to the Recycle Bin: " + foreign, "Body") };
                 d.Add(others);
-                d.Add(Text("Serve per tornare al gioco originale. Altrimenti BepInEx resta, perché quei plugin ne hanno bisogno.", "Nota"));
+                d.Add(Text("This is needed to get the original game back. Otherwise BepInEx stays, because those plugins need it.", "Note"));
             }
-            d.AddButton("Annulla", null, false);
-            d.AddButton("Rimuovi Smile", "Toglie", true);
+            d.AddButton("Cancel", null, false);
+            d.AddButton("Remove Smile", "Destructive", true);
             if (d.ShowDialog() != true) return null;
             return (keep == null || keep.IsChecked == true, others?.IsChecked == true);
         }
@@ -114,28 +114,28 @@ namespace SmileModManager.UI
             if (picture != null)
                 ((StackPanel)d.Content).Children.Insert(0, new Image { Source = picture, MaxHeight = 280, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center });
 
-            d.Add(Text("Versione " + m.Version + (string.IsNullOrEmpty(m.Author) ? "" : ", di " + m.Author) + ", " + Core.Files.Size(info.TotalSize), "Nota"));
-            if (!string.IsNullOrEmpty(m.Description)) { var t = Text(m.Description, "Testo"); t.Margin = new Thickness(0, 10, 0, 0); d.Add(t); }
-            if (info.Contents.Count > 0) { var t = Text("Contiene: " + string.Join(", ", info.Contents).ToLowerInvariant() + ".", "Testo"); t.Margin = new Thickness(0, 10, 0, 0); d.Add(t); }
+            d.Add(Text("Version " + m.Version + (string.IsNullOrEmpty(m.Author) ? "" : ", by " + m.Author) + ", " + Core.Files.Size(info.TotalSize), "Note"));
+            if (!string.IsNullOrEmpty(m.Description)) { var t = Text(m.Description, "Body"); t.Margin = new Thickness(0, 10, 0, 0); d.Add(t); }
+            if (info.Contents.Count > 0) { var t = Text("Contains: " + string.Join(", ", info.Contents).Replace("Code", "code") + ".", "Body"); t.Margin = new Thickness(0, 10, 0, 0); d.Add(t); }
 
-            string action = "Importa";
+            string action = "Import";
             if (old != null)
             {
                 int order = Compare(m.Version, old.Info.Manifest.Version);
-                action = order > 0 ? "Aggiorna" : order < 0 ? "Torna a questa versione" : "Reinstalla";
-                var t = Text("Hai già la versione " + old.Info.Manifest.Version + ". Le tue impostazioni restano.", "Testo");
+                action = order > 0 ? "Update" : order < 0 ? "Go back to this version" : "Reinstall";
+                var t = Text("You already have version " + old.Info.Manifest.Version + ". Your settings stay.", "Body");
                 t.Margin = new Thickness(0, 10, 0, 0);
                 d.Add(t);
             }
             if (info.HasCode)
             {
                 var box = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 16, 0, 0) };
-                box.SetResourceReference(Border.BackgroundProperty, "Fumo");
-                box.Child = Text("Questa mod contiene codice, che nel gioco può fare tutto ciò che può fare un programma. Importala solo se ti fidi di chi l'ha creata.", "Nota");
+                box.SetResourceReference(Border.BackgroundProperty, "Smoke");
+                box.Child = Text("This mod contains code, which can do anything a program can do once the game runs. Import it only if you trust whoever made it.", "Note");
                 d.Add(box);
             }
-            d.AddButton("Annulla", null, false);
-            d.AddButton(action, "Principale", true);
+            d.AddButton("Cancel", null, false);
+            d.AddButton(action, "Primary", true);
             return d.ShowDialog() == true;
         }
 

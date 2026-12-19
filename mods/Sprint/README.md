@@ -1,15 +1,15 @@
-Tieni premuto il tasto di corsa mentre ti muovi: il personaggio accelera e lascia una scia del suo colore. Mirare e richiamare il boomerang rallentano come sempre, anche correndo.
+Hold the run key while you move: your character speeds up and leaves a trail in its own color. Aiming and recalling the boomerang slow you down as usual, even while running.
 
-## Comandi
+## Controls
 
-- Tastiera: **Spazio** o **Maiusc sinistro**
-- Controller: premi la **levetta sinistra**
+- Keyboard: **Space** or **Left Shift**
+- Controller: press the **left stick**
 
-I tasti si cambiano nel gioco, da *Mods*, *Corsa*, *Dettagli*.
+You can change the keys in the game, from *Mods*, *Sprint*, *Settings and order*.
 
-## Impostazioni
+## Settings
 
-- **Velocità**: da 1,1 a 2 volte la camminata. Si somma al power-up della velocità.
-- **Scia**: mostra o nasconde l'effetto dietro a chi corre.
+- **Speed**: from 1.1 to 2 times the walking speed. Stacks with the speed power-up.
+- **Trail**: shows or hides the effect behind running players.
 
-I bot non corrono.
+Bots don't run.

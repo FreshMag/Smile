@@ -9,14 +9,14 @@ namespace SmileModManager.UI
     {
         private const long MaxPixels = 50L * 1000 * 1000;
 
-        /// <summary>Legge un'immagine di una mod; null se è rovinata o smisurata.</summary>
+        /// <summary>Reads one of a mod's images; null if it is damaged or oversized.</summary>
         public static BitmapSource Load(IModFiles files, string path, int maxWidth)
         {
             if (path == null) return null;
             try
             {
                 var bytes = files.Read(path);
-                // Prima le sole dimensioni: un file piccolo può dichiarare un'immagine enorme.
+                // Dimensions first: a small file can declare a huge image.
                 var frame = BitmapDecoder.Create(new MemoryStream(bytes), BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None).Frames[0];
                 if ((long)frame.PixelWidth * frame.PixelHeight > MaxPixels) return null;
                 var image = new BitmapImage();

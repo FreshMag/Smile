@@ -7,8 +7,8 @@ using System.Linq;
 namespace SmileModManager.Core
 {
     /// <summary>
-    /// Pacchetto .smile: uno zip con mod.json, immagini e file della mod. Formato descritto in docs\FORMATO_SMILE.md.
-    /// Può arrivare da chiunque, quindi percorsi e dimensioni vengono controllati prima di scrivere su disco.
+    /// .smile package: a zip with mod.json, images and the mod's files. The format is described in docs\SMILE_FORMAT.md.
+    /// It can come from anyone, so paths and sizes are checked before writing to disk.
     /// </summary>
     public sealed class SmilePackage : IModFiles, IDisposable
     {
@@ -38,7 +38,7 @@ namespace SmileModManager.Core
                 Index();
                 Info = ModInfo.Read(this);
                 string dll = Info.Manifest.Assembly;
-                if (dll != null && !sizes.ContainsKey(dll)) throw new InvalidDataException("manca il file " + dll + " indicato in mod.json");
+                if (dll != null && !sizes.ContainsKey(dll)) throw new InvalidDataException("the file " + dll + " named in mod.json is missing");
             }
             catch { file.Dispose(); throw; }
         }
@@ -46,10 +46,10 @@ namespace SmileModManager.Core
         public static SmilePackage Open(string path)
         {
             try { return new SmilePackage(path); }
-            catch (InvalidDataException e) { throw new SmileException(Path.GetFileName(path) + " non si può importare: " + e.Message, e); }
+            catch (InvalidDataException e) { throw new SmileException(Path.GetFileName(path) + " can't be imported: " + e.Message, e); }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
-                throw new SmileException(Path.GetFileName(path) + " non si può aprire: " + e.Message, e);
+                throw new SmileException(Path.GetFileName(path) + " can't be opened: " + e.Message, e);
             }
         }
 
@@ -57,16 +57,16 @@ namespace SmileModManager.Core
         {
             var all = zip.Entries.Select(e => (Path: e.FullName.Replace('\\', '/'), Entry: e))
                 .Where(f => !f.Path.EndsWith("/") && !f.Path.StartsWith("__MACOSX/")).ToList();
-            if (all.Count > MaxFiles) throw new InvalidDataException("contiene troppi file");
+            if (all.Count > MaxFiles) throw new InvalidDataException("it contains too many files");
             foreach (var f in all) CheckPath(f.Path);
 
-            // Si accetta anche tutto dentro una sola cartella, com'è facile che venga creando lo zip a mano.
+            // Everything inside a single folder is fine too: it easily happens when making the zip by hand.
             string prefix = "";
             if (all.All(f => f.Path != "mod.json"))
             {
                 var inside = all.Where(f => f.Path.EndsWith("/mod.json") && f.Path.Count(c => c == '/') == 1).ToList();
-                if (inside.Count > 1) throw new InvalidDataException("contiene più mod, importale una alla volta");
-                if (inside.Count == 0) throw new InvalidDataException("manca mod.json, quindi non è una mod per Smile");
+                if (inside.Count > 1) throw new InvalidDataException("it contains several mods, import them one at a time");
+                if (inside.Count == 0) throw new InvalidDataException("mod.json is missing, so this isn't a Smile mod");
                 prefix = inside[0].Path.Substring(0, inside[0].Path.Length - "mod.json".Length);
             }
 
@@ -74,21 +74,21 @@ namespace SmileModManager.Core
             foreach (var f in all.Where(f => f.Path.StartsWith(prefix, StringComparison.Ordinal)))
             {
                 string name = f.Path.Substring(prefix.Length);
-                if (entries.ContainsKey(name)) throw new InvalidDataException("contiene due volte " + name);
+                if (entries.ContainsKey(name)) throw new InvalidDataException("it contains " + name + " twice");
                 entries[name] = f.Entry;
                 sizes[name] = f.Entry.Length;
                 total += f.Entry.Length;
-                if (total > MaxTotal) throw new InvalidDataException("supera 1 GB");
+                if (total > MaxTotal) throw new InvalidDataException("it is larger than 1 GB");
             }
         }
 
         private static void CheckPath(string path)
         {
             foreach (var part in path.Split('/'))
-                if (!IsSafeName(part)) throw new InvalidDataException("contiene un percorso non valido (" + path + ")");
+                if (!IsSafeName(part)) throw new InvalidDataException("it contains an invalid path (" + path + ")");
         }
 
-        /// <summary>Vero se Windows accetta il nome così com'è, senza interpretarlo in altro modo.</summary>
+        /// <summary>True if Windows takes the name as it is, without reading it in some other way.</summary>
         internal static bool IsSafeName(string name) => name.Length > 0 && !name.EndsWith(".") && !name.EndsWith(" ")
             && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && !Reserved.Contains(name.Split('.')[0].TrimEnd(' '));
 
@@ -102,7 +102,7 @@ namespace SmileModManager.Core
             }
         }
 
-        /// <summary>Copia contando i byte veri: la dimensione dichiarata in uno zip può essere falsa.</summary>
+        /// <summary>Copies while counting the real bytes: the size declared in a zip can be false.</summary>
         private static void Copy(ZipArchiveEntry entry, Stream target, ref long budget)
         {
             using (var source = entry.Open())
@@ -112,7 +112,7 @@ namespace SmileModManager.Core
                 while ((n = source.Read(buffer, 0, buffer.Length)) > 0)
                 {
                     budget -= n;
-                    if (budget < 0) throw new InvalidDataException("le dimensioni dichiarate non corrispondono");
+                    if (budget < 0) throw new InvalidDataException("the declared sizes don't match");
                     target.Write(buffer, 0, n);
                 }
             }
@@ -121,7 +121,7 @@ namespace SmileModManager.Core
         public void ExtractTo(string folder)
         {
             long budget = MaxTotal;
-            // Le impostazioni sono di chi gioca, non del pacchetto.
+            // Settings belong to the player, not to the package.
             foreach (var f in entries.Where(f => !f.Key.Equals(Settings, StringComparison.OrdinalIgnoreCase)))
             {
                 string target = Path.Combine(folder, f.Key.Replace('/', '\\'));
@@ -130,7 +130,7 @@ namespace SmileModManager.Core
             }
         }
 
-        /// <summary>Crea un pacchetto dalla cartella di una mod, senza le impostazioni personali.</summary>
+        /// <summary>Creates a package from a mod's folder, without personal settings.</summary>
         public static void Create(string folder, string target)
         {
             var files = new FolderFiles(folder);

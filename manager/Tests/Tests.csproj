@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Compila gli stessi sorgenti del programma, senza finestre. Prima va compilato SmileModManager, che prepara payload.zip. -->
+  <!-- Builds the same sources as the program, without its windows. Build SmileModManager first: it prepares payload.zip. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>SmileTests</AssemblyName>

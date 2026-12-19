@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "smile.examples",
+  "name": "Examples",
+  "version": "1.2.0",
+  "author": "Smile",
+  "description": "A power-up, a mode, a model and settings menus to copy from.",
+  "assembly": "Examples.dll",
+  "minSmileVersion": "1.1.0",
+  "enabledByDefault": false,
+  "incompatible": [
+    "smile.esempi"
+  ],
+  "tags": [
+    "power-up",
+    "mode",
+    "example"
+  ],
+  "gameVersion": "1.4.2"
+}

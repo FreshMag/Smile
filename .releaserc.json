@@ -8,18 +8,18 @@
         "preset": "conventionalcommits",
         "presetConfig": {
           "types": [
-            { "type": "feat", "section": "Novità" },
-            { "type": "fix", "section": "Correzioni" },
-            { "type": "perf", "section": "Prestazioni" },
-            { "type": "revert", "section": "Modifiche annullate" }
+            { "type": "feat", "section": "Features" },
+            { "type": "fix", "section": "Bug fixes" },
+            { "type": "perf", "section": "Performance" },
+            { "type": "revert", "section": "Reverts" }
           ]
         }
       }
     ],
-    ["@semantic-release/changelog", { "changelogFile": "CHANGELOG.md", "changelogTitle": "# Novità" }],
+    ["@semantic-release/changelog", { "changelogFile": "CHANGELOG.md", "changelogTitle": "# Changelog" }],
     [
       "@semantic-release/exec",
-      { "prepareCmd": ".\\smile.cmd rilascio ${nextRelease.version}" }
+      { "prepareCmd": ".\\smile.cmd release ${nextRelease.version}" }
     ],
     [
       "@semantic-release/git",
@@ -32,7 +32,7 @@
       "@semantic-release/github",
       {
         "assets": ["dist/*.exe", "dist/*.zip", "dist/*.smile", "dist/SHA256SUMS.txt"],
-        "releaseBodyTemplate": "<%= nextRelease.notes %>\n\n### Quale file scaricare\n\n- **SmileModManager.exe**: il programma che installa Smile e gestisce le mod. Basta questo per cominciare.\n- **`.smile`**: le mod, da trascinare in SmileModManager.\n- **Smile-<%= nextRelease.version %>.zip**: solo per chi installa a mano.\n\n[Istruzioni per l'installazione](https://github.com/FreshMag/Smile#installazione)"
+        "releaseBodyTemplate": "<%= nextRelease.notes %>\n\n### Which file to download\n\n- **SmileModManager.exe**: the program that installs Smile and manages your mods. This is all you need to get started.\n- **`.smile`**: the mods, to drag into SmileModManager.\n- **Smile-<%= nextRelease.version %>.zip**: only for installing by hand.\n\n[Installation instructions](https://github.com/FreshMag/Smile#installation)"
       }
     ]
   ]

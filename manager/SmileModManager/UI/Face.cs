@@ -8,7 +8,7 @@ namespace SmileModManager.UI
 {
     public enum Mood { Happy, Asleep, Worried, Broken }
 
-    /// <summary>La faccina di Smile: la bocca è un boomerang. Cambia espressione con lo stato.</summary>
+    /// <summary>Smile's face: the mouth is a boomerang. Its expression follows the state.</summary>
     public sealed class Face : FrameworkElement
     {
         public static readonly DependencyProperty MoodProperty = DependencyProperty.Register(nameof(Mood), typeof(Mood), typeof(Face),
@@ -22,7 +22,7 @@ namespace SmileModManager.UI
         protected override void OnRender(DrawingContext dc)
         {
             double r = Math.Min(ActualWidth, ActualHeight) / 2;
-            Draw(dc, new Point(ActualWidth / 2, ActualHeight / 2), r, Mood, Fill, (Brush)FindResource("Inchiostro"));
+            Draw(dc, new Point(ActualWidth / 2, ActualHeight / 2), r, Mood, Fill, (Brush)FindResource("Ink"));
         }
 
         internal static void Draw(DrawingContext dc, Point c, double r, Mood mood, Brush fill, Brush ink)
@@ -50,7 +50,7 @@ namespace SmileModManager.UI
                 dc.DrawEllipse(ink, null, P(0.34, -0.24), r * 0.13, r * 0.17);
             }
 
-            // Boomerang: due bracci e un gomito morbido. Capovolto quando qualcosa non va.
+            // Boomerang: two arms and a soft elbow. Upside down when something is wrong.
             double f = mood == Mood.Happy ? 1 : -1, y = mood == Mood.Happy ? 0.12 : 0.62;
             var g = new StreamGeometry();
             using (var k = g.Open())
@@ -67,7 +67,7 @@ namespace SmileModManager.UI
         }
     }
 
-    /// <summary>Interruttore di una mod: accesa sorride, spenta dorme, se non può partire si preoccupa.</summary>
+    /// <summary>A mod's switch: it smiles when on, sleeps when off and worries if the mod can't start.</summary>
     public sealed class SmileSwitch : ToggleButton
     {
         public static readonly DependencyProperty MoodProperty = DependencyProperty.Register(nameof(Mood), typeof(Mood), typeof(SmileSwitch),
@@ -83,13 +83,13 @@ namespace SmileModManager.UI
             Height = 30;
             Template = null;
             Cursor = System.Windows.Input.Cursors.Hand;
-            FocusVisualStyle = (Style)Application.Current.FindResource("Fuoco");
+            FocusVisualStyle = (Style)Application.Current.FindResource("FocusRing");
             Loaded += (_, __) => Slide(false);
             Checked += (_, __) => Slide(IsLoaded);
             Unchecked += (_, __) => Slide(IsLoaded);
         }
 
-        /// <summary>Chiesto il cambio, con mouse, tastiera o lettore di schermo. Lo stato cambia solo quando la mod è cambiata davvero.</summary>
+        /// <summary>A change was requested, by mouse, keyboard or screen reader. The state changes only once the mod really has.</summary>
         public event EventHandler Switched;
         protected override void OnToggle() => Switched?.Invoke(this, EventArgs.Empty);
 
@@ -104,10 +104,10 @@ namespace SmileModManager.UI
         protected override void OnRender(DrawingContext dc)
         {
             double h = ActualHeight, r = h / 2, p = (double)GetValue(PositionProperty);
-            var track = (Brush)FindResource(IsChecked != true ? "Grigio" : Mood == Mood.Happy ? "Alga" : "Anguria");
+            var track = (Brush)FindResource(IsChecked != true ? "Gray" : Mood == Mood.Happy ? "Seaweed" : "Watermelon");
             if (!IsEnabled) dc.PushOpacity(0.5);
             dc.DrawRoundedRectangle(track, null, new Rect(0, 0, ActualWidth, h), r, r);
-            Face.Draw(dc, new Point(r + p * (ActualWidth - h), r), r - 3, Mood, p > 0.5 ? (Brush)FindResource("Giallo") : Brushes.White, (Brush)FindResource("Inchiostro"));
+            Face.Draw(dc, new Point(r + p * (ActualWidth - h), r), r - 3, Mood, p > 0.5 ? (Brush)FindResource("Yellow") : Brushes.White, (Brush)FindResource("Ink"));
             if (!IsEnabled) dc.Pop();
         }
 

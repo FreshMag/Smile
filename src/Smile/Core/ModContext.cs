@@ -4,7 +4,7 @@ using Smile.API;
 
 namespace Smile
 {
-    /// <summary>Tutto ciò che appartiene a una singola mod. Disattivare la mod significa svuotare questo oggetto.</summary>
+    /// <summary>Everything that belongs to a single mod. Turning the mod off means emptying this object.</summary>
     internal sealed class ModContext
     {
         public readonly ModContainer Owner;
@@ -46,27 +46,27 @@ namespace Smile
             Lang = new ModLang(this);
         }
 
-        /// <summary>Registra un'azione da eseguire alla disattivazione (in ordine inverso).</summary>
+        /// <summary>Registers an action to run when the mod is turned off (in reverse order).</summary>
         public void OnUndo(Action action)
         {
             if (!Active) throw new InvalidOperationException(
-                "Le registrazioni vanno fatte in OnEnable (o dopo), non in OnLoad o dopo OnDisable.");
+                "Register things in OnEnable (or later), not in OnLoad or after OnDisable.");
             undo.Add(action);
         }
 
         /// <summary>
-        /// Esegue subito, oppure appena il gioco ha creato i menu. Permette di aggiungere pulsanti e pagine già in OnEnable,
-        /// che all'avvio viene chiamato prima che il gioco esista.
+        /// Runs right away, or as soon as the game has created its menus. It lets mods add buttons and pages as early as OnEnable,
+        /// which at startup is called before the game exists.
         /// </summary>
         public void WhenReady(Action action)
         {
-            if (!Active) throw new InvalidOperationException("Le registrazioni vanno fatte in OnEnable (o dopo), non in OnLoad.");
+            if (!Active) throw new InvalidOperationException("Register things in OnEnable (or later), not in OnLoad.");
             if (ModManager.IsGameReady) action(); else whenReady.Add(action);
         }
 
         public void NotifyReady()
         {
-            foreach (var action in whenReady.ToArray()) Run("preparazione dell'interfaccia", action);
+            foreach (var action in whenReady.ToArray()) Run("interface setup", action);
             whenReady.Clear();
         }
 
@@ -76,12 +76,12 @@ namespace Smile
             for (int i = undo.Count - 1; i >= 0; i--)
             {
                 try { undo[i](); }
-                catch (Exception e) { Log.Exception("pulizia alla disattivazione", e); }
+                catch (Exception e) { Log.Exception("cleanup while turning off", e); }
             }
             undo.Clear();
         }
 
-        /// <summary>Esegue codice della mod: un'eccezione viene registrata e non raggiunge il gioco né le altre mod.</summary>
+        /// <summary>Runs mod code: an exception is logged and reaches neither the game nor the other mods.</summary>
         public bool Run(string where, Action action)
         {
             try { action(); return true; }

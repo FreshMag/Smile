@@ -7,10 +7,10 @@ namespace Smile
     internal static class AssemblyLoader
     {
         /// <summary>
-        /// Carica una DLL dalla memoria: il file su disco resta libero, quindi si può ricompilare a gioco aperto.
+        /// Loads a DLL from memory: the file on disk stays free, so it can be rebuilt while the game is running.
         /// </summary>
-        /// <param name="path">File da caricare.</param>
-        /// <param name="rename">Nuovo nome dell'assembly: serve a ricaricare una versione diversa della stessa DLL.</param>
+        /// <param name="path">File to load.</param>
+        /// <param name="rename">New assembly name: needed to reload a different version of the same DLL.</param>
         public static Assembly Load(string path, string rename)
         {
             byte[] dll = File.ReadAllBytes(path);
@@ -26,7 +26,7 @@ namespace Smile
                     return Assembly.Load(output.ToArray());
                 }
             }
-            // Con il .pdb gli errori nel log riportano file e riga.
+            // With the .pdb, errors in the log show file and line.
             return File.Exists(pdbPath) ? Assembly.Load(dll, File.ReadAllBytes(pdbPath)) : Assembly.Load(dll);
         }
     }

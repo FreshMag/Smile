@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using Smile;
 
-/// <summary>Verifica l'ordine di caricamento e la lettura di mod.json senza avviare il gioco.</summary>
+/// <summary>Checks the load order and the parsing of mod.json without starting the game.</summary>
 internal static class Program
 {
     private static int failed, passed;
@@ -18,7 +18,7 @@ internal static class Program
     {
         if (expected == actual) { passed++; return; }
         failed++;
-        Console.WriteLine("FALLITO " + what + "\n  atteso:   " + expected + "\n  ottenuto: " + actual);
+        Console.WriteLine("FAILED " + what + "\n  expected: " + expected + "\n  actual:   " + actual);
     }
 
     private static void Order(string what, string expected, params ModManifest[] mods) => Order(what, expected, mods, mods);
@@ -34,36 +34,36 @@ internal static class Program
     {
         string path = Path.GetTempFileName();
         try { File.WriteAllText(path, json); return ModManifest.Load(path).Id; }
-        catch (InvalidDataException) { return "rifiutato"; }
+        catch (InvalidDataException) { return "rejected"; }
         finally { File.Delete(path); }
     }
 
     private static int Main()
     {
-        Order("ordine dell'utente", "c a b", M("c"), M("a"), M("b"));
-        Order("dipendenza prima", "b a", M("a", deps: "b"), M("b"));
-        Order("catena di dipendenze", "c b a", M("a", deps: "b"), M("b", deps: "c"), M("c"));
-        Order("versione sufficiente", "b a", M("a", deps: "b>=1.2"), M("b", "1.10.0"));
-        Order("versione insufficiente", "b !a(richiede b 2.0 o successiva)", M("a", deps: "b>=2.0"), M("b", "1.9"));
-        Order("dipendenza assente", "c !a(manca la mod b)", M("a", deps: "b"), M("c"));
-        Order("dipendenza spenta", "!a(attiva prima b)", new[] { M("a", deps: "b") }, new[] { M("a", deps: "b"), M("b") });
-        Order("blocco a catena", "!a(b è bloccata) !b(manca la mod x)", M("a", deps: "b"), M("b", deps: "x"));
-        Order("dipendenze circolari", "c !a(dipendenze circolari) !b(dipendenze circolari)", M("a", deps: "b"), M("b", deps: "a"), M("c"));
+        Order("user's order", "c a b", M("c"), M("a"), M("b"));
+        Order("dependency first", "b a", M("a", deps: "b"), M("b"));
+        Order("chain of dependencies", "c b a", M("a", deps: "b"), M("b", deps: "c"), M("c"));
+        Order("sufficient version", "b a", M("a", deps: "b>=1.2"), M("b", "1.10.0"));
+        Order("insufficient version", "b !a(requires b 2.0 or later)", M("a", deps: "b>=2.0"), M("b", "1.9"));
+        Order("missing dependency", "c !a(missing mod b)", M("a", deps: "b"), M("c"));
+        Order("disabled dependency", "!a(turn on first: b)", new[] { M("a", deps: "b") }, new[] { M("a", deps: "b"), M("b") });
+        Order("chain of blocked mods", "!a(b is blocked) !b(missing mod x)", M("a", deps: "b"), M("b", deps: "x"));
+        Order("circular dependencies", "c !a(circular dependencies) !b(circular dependencies)", M("a", deps: "b"), M("b", deps: "a"), M("c"));
         Order("loadAfter", "b a", M("a", after: "b"), M("b"));
-        Order("loadAfter di una mod assente", "a", M("a", after: "x"));
+        Order("loadAfter a missing mod", "a", M("a", after: "x"));
         Order("loadBefore", "b a", M("a"), M("b", before: "a"));
-        Order("loadAfter in ciclo: si ignora", "a b", M("a", after: "b"), M("b", after: "a"));
-        Order("incompatibili: resta la prima", "a !b(incompatibile con a)", M("a"), M("b", bad: "a"));
-        Order("loader troppo vecchio", "!a(richiede Smile 9.0)", M("a", loader: "9.0"));
+        Order("circular loadAfter is ignored", "a b", M("a", after: "b"), M("b", after: "a"));
+        Order("incompatible: the first one stays", "a !b(incompatible with a)", M("a"), M("b", bad: "a"));
+        Order("loader too old", "!a(requires Smile 9.0)", M("a", loader: "9.0"));
 
-        Check("manifest valido", "prova.uno", Manifest("{\"id\":\"prova.uno\"}"));
-        Check("id mancante", "rifiutato", Manifest("{\"name\":\"x\"}"));
-        Check("id con maiuscole", "rifiutato", Manifest("{\"id\":\"Prova\"}"));
-        Check("json rotto", "rifiutato", Manifest("{ rotto"));
-        Check("formato futuro", "rifiutato", Manifest("{\"id\":\"prova\",\"format\":2}"));
-        Check("dll fuori cartella", "rifiutato", Manifest("{\"id\":\"prova\",\"assembly\":\"../x.dll\"}"));
+        Check("valid manifest", "trial.one", Manifest("{\"id\":\"trial.one\"}"));
+        Check("missing id", "rejected", Manifest("{\"name\":\"x\"}"));
+        Check("id with capitals", "rejected", Manifest("{\"id\":\"Trial\"}"));
+        Check("broken json", "rejected", Manifest("{ broken"));
+        Check("future format", "rejected", Manifest("{\"id\":\"trial\",\"format\":2}"));
+        Check("dll outside the folder", "rejected", Manifest("{\"id\":\"trial\",\"assembly\":\"../x.dll\"}"));
 
-        Console.WriteLine(passed + " riusciti, " + failed + " falliti");
+        Console.WriteLine(passed + " passed, " + failed + " failed");
         return failed == 0 ? 0 : 1;
     }
 }

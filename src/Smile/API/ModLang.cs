@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using I2.Loc;
 using Newtonsoft.Json;
 
 namespace Smile.API
 {
     /// <summary>
-    /// Testi tradotti. I file <c>assets/lang/&lt;codice&gt;.json</c> (it, en, fr...) vengono letti da soli;
-    /// in alternativa si usa <see cref="Add"/>. Se manca la lingua del gioco si usa l'inglese, poi l'italiano.
+    /// Translated text. <c>assets/lang/&lt;code&gt;.json</c> files (en, fr, it...) are read automatically;
+    /// <see cref="Add"/> is the alternative. If the game's language is missing, English is used, then any other.
     /// </summary>
     public sealed class ModLang
     {
@@ -22,42 +23,42 @@ namespace Smile.API
             foreach (var file in Directory.GetFiles(dir, "*.json"))
             {
                 try { Add(Path.GetFileNameWithoutExtension(file), JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(file))); }
-                catch (JsonException e) { context.Log.Error("Traduzione illeggibile " + file + ": " + e.Message); }
+                catch (JsonException e) { context.Log.Error("Unreadable translation " + file + ": " + e.Message); }
             }
         }
 
-        /// <summary>Codice della lingua scelta nel gioco, es. <c>it</c>.</summary>
+        /// <summary>Code of the language chosen in the game, e.g. <c>en</c>.</summary>
         public static string Current
         {
             get
             {
                 string code = Game.IsReady ? LocalizationManager.CurrentLanguageCode : null;
-                return string.IsNullOrEmpty(code) ? "it" : code.Split('-')[0].ToLowerInvariant();
+                return string.IsNullOrEmpty(code) ? "en" : code.Split('-')[0].ToLowerInvariant();
             }
         }
 
-        /// <summary>Aggiunge testi per una lingua.</summary>
+        /// <summary>Adds text for a language.</summary>
         public void Add(string language, IDictionary<string, string> texts)
         {
             if (!tables.TryGetValue(language, out var table)) tables[language] = table = new Dictionary<string, string>();
             foreach (var pair in texts) table[pair.Key] = pair.Value;
         }
 
-        /// <summary>Testo nella lingua del gioco; se la chiave non esiste restituisce la chiave stessa.</summary>
+        /// <summary>Text in the game's language; if the key doesn't exist, the key itself is returned.</summary>
         public string this[string key]
         {
             get
             {
                 if (key == null) return "";
-                foreach (var language in new[] { Current, "en", "it" })
+                foreach (var language in new[] { Current, "en" }.Concat(tables.Keys))
                     if (tables.TryGetValue(language, out var table) && table.TryGetValue(key, out var text)) return text;
                 return key;
             }
         }
 
         /// <summary>
-        /// Cambia un testo del gioco. <paramref name="term"/> è la chiave interna, es. <c>ui_start</c>
-        /// (l'elenco si ottiene con <c>DevTools</c>, vedi la guida).
+        /// Changes one of the game's texts. <paramref name="term"/> is the internal key, e.g. <c>ui_start</c>
+        /// (<c>DevTools</c> exports the list, see the guide).
         /// </summary>
         public void ReplaceGameText(string term, string text)
         {
@@ -66,7 +67,7 @@ namespace Smile.API
         }
     }
 
-    /// <summary>Sostituzioni dei testi del gioco; se più mod cambiano lo stesso testo vince l'ultima caricata.</summary>
+    /// <summary>Replacements for the game's texts; if several mods change the same one, the last to load wins.</summary>
     internal static class GameTexts
     {
         private static readonly Dictionary<string, List<KeyValuePair<ModContext, string>>> changes =
@@ -90,7 +91,7 @@ namespace Smile.API
 
         private static void RefreshScreen() { if (Game.IsReady) LocalizationManager.LocalizeAll(true); }
 
-        /// <summary>Postfix di LocalizationManager.TryGetTranslation.</summary>
+        /// <summary>Postfix of LocalizationManager.TryGetTranslation.</summary>
         internal static void AfterGetTranslation(string Term, ref string Translation, ref bool __result)
         {
             if (changes.Count == 0 || Term == null || !changes.TryGetValue(Term, out var list)) return;

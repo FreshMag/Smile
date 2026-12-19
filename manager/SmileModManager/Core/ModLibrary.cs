@@ -8,15 +8,15 @@ namespace SmileModManager.Core
 {
     public enum ModState { On, Off, Blocked, Broken }
 
-    /// <summary>Una mod installata nel gioco.</summary>
+    /// <summary>A mod installed in the game.</summary>
     public sealed class InstalledMod
     {
         public string Folder { get; internal set; }
-        /// <summary>Null se mod.json non si legge.</summary>
+        /// <summary>Null if mod.json can't be read.</summary>
         public ModInfo Info { get; internal set; }
         public bool Enabled { get; internal set; }
         public ModState State { get; internal set; }
-        /// <summary>Motivo per cui la mod non può partire.</summary>
+        /// <summary>Why the mod can't start.</summary>
         public string Problem { get; internal set; } = "";
 
         public string Id => Info?.Manifest.Id;
@@ -24,7 +24,7 @@ namespace SmileModManager.Core
         public bool HasSettings => File.Exists(Path.Combine(Folder, "config.json"));
     }
 
-    /// <summary>Mod nella cartella Mods del gioco, con le stesse regole che Smile usa dentro il gioco.</summary>
+    /// <summary>The mods in the game's Mods folder, with the same rules Smile uses inside the game.</summary>
     public sealed class ModLibrary
     {
         private readonly GameFolder game;
@@ -34,7 +34,7 @@ namespace SmileModManager.Core
         public ModLibrary(GameFolder game, string engineVersion) { this.game = game; this.engineVersion = engineVersion; }
 
         private string ListPath => Path.Combine(game.Mods, "mods.json");
-        /// <summary>Nell'ordine di caricamento; in fondo quelle illeggibili.</summary>
+        /// <summary>In load order; unreadable ones at the end.</summary>
         public IReadOnlyList<InstalledMod> Mods => mods;
 
         public InstalledMod Find(string id) => mods.FirstOrDefault(m => m.Info != null && m.Id == id);
@@ -52,7 +52,7 @@ namespace SmileModManager.Core
                     {
                         var info = ModInfo.Read(new FolderFiles(dir));
                         var twin = found.FirstOrDefault(m => m.Id == info.Manifest.Id);
-                        if (twin != null) throw new InvalidDataException("È una copia di " + twin.Name + ", già presente nella cartella " + Path.GetFileName(twin.Folder));
+                        if (twin != null) throw new InvalidDataException("It is a copy of " + twin.Name + ", already in the folder " + Path.GetFileName(twin.Folder));
                         mod.Info = info;
                         mod.Enabled = info.Manifest.EnabledByDefault;
                         found.Add(mod);
@@ -88,7 +88,7 @@ namespace SmileModManager.Core
                 string dll = m.Info.Manifest.Assembly;
                 if (dll == null || m.Info.Files.Sizes.ContainsKey(dll)) continue;
                 m.State = ModState.Broken;
-                m.Problem = "Manca il file " + dll;
+                m.Problem = "Missing file: " + dll;
             }
             var plan = LoadOrder.Resolve(valid.Where(m => m.State == ModState.On).Select(m => m.Info.Manifest).ToList(),
                 valid.Select(m => m.Info.Manifest).ToList(), engineVersion);
@@ -102,7 +102,7 @@ namespace SmileModManager.Core
 
         private void RequireClosed()
         {
-            if (game.IsRunning) throw new SmileException("Il gioco è aperto. Usa il suo menu Mods, oppure chiudilo.");
+            if (game.IsRunning) throw new SmileException("The game is running. Use its Mods menu, or close it.");
         }
 
         private static void Explain(Action action)
@@ -110,15 +110,15 @@ namespace SmileModManager.Core
             try { action(); }
             catch (UnauthorizedAccessException e)
             {
-                throw new SmileException("Windows non permette di scrivere nella cartella delle mod. Chiudi SmileModManager e riaprilo come amministratore.", e);
+                throw new SmileException("Windows doesn't allow writing to the mods folder. Close SmileModManager and open it again as administrator.", e);
             }
-            catch (IOException e) { throw new SmileException("Un file della mod non è accessibile: " + e.Message, e); }
-            catch (OperationCanceledException e) { throw new SmileException("Operazione annullata.", e); }
+            catch (IOException e) { throw new SmileException("A mod file can't be accessed: " + e.Message, e); }
+            catch (OperationCanceledException e) { throw new SmileException("Operation canceled.", e); }
         }
 
         private void Save()
         {
-            // Le voci di mod tolte restano in coda: rimettendole si ritrova la propria scelta.
+            // Entries of removed mods stay at the end: putting a mod back restores the earlier choice.
             var file = new ModListFile();
             var here = mods.Where(m => m.Info != null).ToList();
             file.Mods.AddRange(here.Select(m => new ModListFile.Entry { Id = m.Id, Enabled = m.Enabled }));
@@ -126,18 +126,18 @@ namespace SmileModManager.Core
             Explain(() => file.Save(ListPath));
         }
 
-        // ---- Azioni ----
+        // ---- Actions ----
 
         public void SetEnabled(InstalledMod mod, bool enabled)
         {
             RequireClosed();
-            if (mod.Info == null) throw new SmileException(mod.Name + " non si può accendere: mod.json non è leggibile.");
+            if (mod.Info == null) throw new SmileException(mod.Name + " can't be turned on: its mod.json is unreadable.");
             mod.Enabled = enabled;
             Save();
             Resolve();
         }
 
-        /// <summary>Porta una mod alla posizione indicata, contando da 0.</summary>
+        /// <summary>Moves a mod to the given position, counting from 0.</summary>
         public void Move(InstalledMod mod, int index)
         {
             RequireClosed();
@@ -149,7 +149,7 @@ namespace SmileModManager.Core
             Resolve();
         }
 
-        /// <summary>Installa o sostituisce una mod. Posizione, stato e impostazioni di quella esistente restano.</summary>
+        /// <summary>Installs or replaces a mod. The position, state and settings of the existing one stay.</summary>
         public InstalledMod Import(SmilePackage package)
         {
             RequireClosed();
@@ -157,13 +157,13 @@ namespace SmileModManager.Core
             var old = Find(id);
             Explain(() =>
             {
-                // Dentro Mods, per poter sostituire la cartella con un solo spostamento.
-                string work = Path.Combine(game.Mods, ".importazione"), fresh = Path.Combine(work, "nuova"), aside = Path.Combine(work, "precedente");
+                // Inside Mods, so that the folder can be swapped with a single move.
+                string work = Path.Combine(game.Mods, ".importing"), fresh = Path.Combine(work, "new"), aside = Path.Combine(work, "previous");
                 Files.DeleteDirectory(work);
                 try
                 {
                     try { package.ExtractTo(fresh); }
-                    catch (InvalidDataException e) { throw new SmileException(package.FileName + " è danneggiato: " + e.Message, e); }
+                    catch (InvalidDataException e) { throw new SmileException(package.FileName + " is damaged: " + e.Message, e); }
                     if (old == null)
                     {
                         Directory.Move(fresh, FreeFolder(id));
@@ -183,7 +183,7 @@ namespace SmileModManager.Core
 
         private string FreeFolder(string id)
         {
-            // Windows ignora i punti finali nei nomi e riserva nomi come "con" e "nul".
+            // Windows ignores trailing dots in names and reserves names such as "con" and "nul".
             string name = id.TrimEnd('.');
             if (!SmilePackage.IsSafeName(name)) name = "mod-" + name;
             string path = Path.Combine(game.Mods, name), free = path;
@@ -191,7 +191,7 @@ namespace SmileModManager.Core
             return free;
         }
 
-        /// <summary>Sposta la mod nel Cestino.</summary>
+        /// <summary>Moves the mod to the Recycle Bin.</summary>
         public void Delete(InstalledMod mod)
         {
             RequireClosed();
@@ -199,14 +199,14 @@ namespace SmileModManager.Core
             Reload();
         }
 
-        /// <summary>Alla prossima partita la mod riparte dalle impostazioni iniziali.</summary>
+        /// <summary>The next time the game starts, the mod goes back to its default settings.</summary>
         public void ResetSettings(InstalledMod mod)
         {
             RequireClosed();
             Explain(() => Files.DeleteFile(Path.Combine(mod.Folder, "config.json")));
         }
 
-        /// <summary>Mod accese che hanno bisogno di quella indicata.</summary>
+        /// <summary>Enabled mods that need the given one.</summary>
         public IReadOnlyList<InstalledMod> Dependents(InstalledMod mod) => mods
             .Where(m => m != mod && m.Enabled && m.Info != null && m.Info.Manifest.ParsedDependencies.Any(d => d.Id == mod.Id)).ToList();
     }

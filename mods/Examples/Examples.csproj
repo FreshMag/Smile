@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Examples</AssemblyName>
+    <RootNamespace>Examples</RootNamespace>
+    <Version>1.2.0</Version>
+  </PropertyGroup>
+</Project>

@@ -7,61 +7,61 @@ using Newtonsoft.Json;
 
 namespace Smile
 {
-    /// <summary>Contenuto di <c>mod.json</c>: descrive una mod e i suoi vincoli di caricamento.</summary>
+    /// <summary>Contents of <c>mod.json</c>: describes a mod and its loading constraints.</summary>
     public sealed class ModManifest
     {
-        /// <summary>Versione del formato di mod.json e dei pacchetti .smile che questo codice sa leggere.</summary>
+        /// <summary>Version of the mod.json and .smile package format this code can read.</summary>
         public const int CurrentFormat = 1;
 
         [JsonProperty("format")] public int Format { get; internal set; } = CurrentFormat;
-        /// <summary>Identificatore unico, minuscolo, es. <c>pesco.sprint</c>. Non va mai cambiato dopo la pubblicazione.</summary>
+        /// <summary>Unique lowercase identifier, e.g. <c>pesco.sprint</c>. Never change it once the mod is published.</summary>
         [JsonProperty("id")] public string Id { get; internal set; }
-        /// <summary>Nome mostrato nel menu Mods.</summary>
+        /// <summary>Name shown in the Mods menu.</summary>
         [JsonProperty("name")] public string Name { get; internal set; }
         [JsonProperty("version")] public string Version { get; internal set; } = "1.0.0";
         [JsonProperty("author")] public string Author { get; internal set; } = "";
         [JsonProperty("description")] public string Description { get; internal set; } = "";
-        /// <summary>Pagina web della mod, mostrata da SmileModManager.</summary>
+        /// <summary>The mod's web page, shown by SmileModManager.</summary>
         [JsonProperty("website")] public string Website { get; internal set; }
-        /// <summary>Parole chiave, es. "power-up", "modalità", "grafica".</summary>
+        /// <summary>Keywords, e.g. "power-up", "game mode", "graphics".</summary>
         [JsonProperty("tags")] public string[] Tags { get; internal set; } = Array.Empty<string>();
-        /// <summary>Versione del gioco con cui la mod è stata provata. Solo informativa.</summary>
+        /// <summary>Game version the mod was tested with. For information only.</summary>
         [JsonProperty("gameVersion")] public string GameVersion { get; internal set; }
-        /// <summary>DLL da caricare. Se manca, la mod è di soli contenuti (cartella <c>assets/replace</c>).</summary>
+        /// <summary>DLL to load. Without it, the mod only has content (the <c>assets/replace</c> folder).</summary>
         [JsonProperty("assembly")] public string Assembly { get; internal set; }
-        /// <summary>Mod obbligatorie: <c>"id"</c> oppure <c>"id>=1.2.0"</c>. Vengono sempre caricate prima.</summary>
+        /// <summary>Required mods: <c>"id"</c> or <c>"id>=1.2.0"</c>. They are always loaded first.</summary>
         [JsonProperty("dependencies")] public string[] Dependencies { get; internal set; } = Array.Empty<string>();
-        /// <summary>Se quelle mod sono attive, questa viene caricata dopo di loro.</summary>
+        /// <summary>If those mods are active, this one is loaded after them.</summary>
         [JsonProperty("loadAfter")] public string[] LoadAfter { get; internal set; } = Array.Empty<string>();
-        /// <summary>Se quelle mod sono attive, questa viene caricata prima di loro.</summary>
+        /// <summary>If those mods are active, this one is loaded before them.</summary>
         [JsonProperty("loadBefore")] public string[] LoadBefore { get; internal set; } = Array.Empty<string>();
-        /// <summary>Mod che non possono essere attive insieme a questa.</summary>
+        /// <summary>Mods that can't be active together with this one.</summary>
         [JsonProperty("incompatible")] public string[] Incompatible { get; internal set; } = Array.Empty<string>();
         [JsonProperty("minSmileVersion")] public string MinSmileVersion { get; internal set; }
-        /// <summary>Stato usato la prima volta che la mod viene trovata.</summary>
+        /// <summary>State used the first time the mod is found.</summary>
         [JsonProperty("enabledByDefault")] public bool EnabledByDefault { get; internal set; } = true;
 
         private static readonly Regex IdPattern = new Regex("^[a-z0-9][a-z0-9._-]{1,63}$");
 
-        /// <summary>Legge e controlla un manifest. Lancia <see cref="InvalidDataException"/> con un messaggio leggibile.</summary>
+        /// <summary>Reads and checks a manifest. Throws <see cref="InvalidDataException"/> with a readable message.</summary>
         public static ModManifest Load(string path) => Parse(File.ReadAllText(path));
 
-        /// <summary>Come <see cref="Load"/>, dal testo di mod.json.</summary>
+        /// <summary>Same as <see cref="Load"/>, from the text of mod.json.</summary>
         public static ModManifest Parse(string json)
         {
             ModManifest m;
             try { m = JsonConvert.DeserializeObject<ModManifest>(json); }
-            catch (JsonException e) { throw new InvalidDataException("mod.json non è un JSON valido: " + e.Message); }
-            if (m == null) throw new InvalidDataException("mod.json è vuoto");
+            catch (JsonException e) { throw new InvalidDataException("mod.json is not valid JSON: " + e.Message); }
+            if (m == null) throw new InvalidDataException("mod.json is empty");
             if (m.Format > CurrentFormat)
-                throw new InvalidDataException("la mod usa un formato più recente (" + m.Format + "): aggiorna Smile");
+                throw new InvalidDataException("the mod uses a newer format (" + m.Format + "): update Smile");
             if (m.Id == null || !IdPattern.IsMatch(m.Id))
-                throw new InvalidDataException("\"id\" mancante o non valido (usa solo minuscole, cifre, punto, trattino)");
+                throw new InvalidDataException("\"id\" is missing or invalid (use only lowercase letters, digits, dots and dashes)");
             if (string.IsNullOrWhiteSpace(m.Name)) m.Name = m.Id;
             if (!TryParseVersion(m.Version, out _))
-                throw new InvalidDataException("\"version\" non valida: " + m.Version);
+                throw new InvalidDataException("invalid \"version\":" + m.Version);
             if (m.Assembly != null && Path.GetFileName(m.Assembly) != m.Assembly)
-                throw new InvalidDataException("\"assembly\" deve essere un nome di file nella cartella della mod");
+                throw new InvalidDataException("\"assembly\" must be the name of a file in the mod's folder");
             m.Author = m.Author ?? "";
             m.Description = m.Description ?? "";
             m.Tags = m.Tags ?? Array.Empty<string>();
@@ -74,7 +74,7 @@ namespace Smile
 
         internal IEnumerable<DependencySpec> ParsedDependencies => Dependencies.Select(DependencySpec.Parse);
 
-        /// <summary>Accetta "1", "1.2", "1.2.3", "1.2.3-beta" (il suffisso viene ignorato).</summary>
+        /// <summary>Accepts "1", "1.2", "1.2.3", "1.2.3-beta" (the suffix is ignored).</summary>
         public static bool TryParseVersion(string text, out Version version)
         {
             version = null;
@@ -89,7 +89,7 @@ namespace Smile
         }
     }
 
-    /// <summary>Dipendenza con versione minima facoltativa.</summary>
+    /// <summary>Dependency with an optional minimum version.</summary>
     internal readonly struct DependencySpec
     {
         public readonly string Id;

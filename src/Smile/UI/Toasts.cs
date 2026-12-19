@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Smile.UI
 {
-    /// <summary>Messaggi temporanei in basso a sinistra, sopra qualsiasi schermata.</summary>
+    /// <summary>Temporary messages in the bottom left corner, on top of any screen.</summary>
     internal static class Toasts
     {
         private sealed class Item { public GameObject Box; public CanvasGroup Group; public float End; }
@@ -14,14 +14,14 @@ namespace Smile.UI
         private static readonly Queue<KeyValuePair<string, float>> waiting = new Queue<KeyValuePair<string, float>>();
         private static Transform column;
 
-        /// <summary>Canvas delle mod, disegnato sopra il gioco. Vale anche per i testi fissi di <c>ModUI.AddHudText</c>.</summary>
+        /// <summary>The mods' canvas, drawn on top of the game. Also used by the fixed texts of <c>ModUI.AddHudText</c>.</summary>
         public static Transform Overlay { get; private set; }
 
         public static void Show(string text, float seconds) => waiting.Enqueue(new KeyValuePair<string, float>(text, seconds));
 
         public static void Install()
         {
-            var go = new GameObject("Smile Messaggi", typeof(Canvas), typeof(CanvasScaler));
+            var go = new GameObject("Smile Messages", typeof(Canvas), typeof(CanvasScaler));
             Object.DontDestroyOnLoad(go);
             go.hideFlags = HideFlags.HideAndDontSave;
             var canvas = go.GetComponent<Canvas>();
@@ -33,7 +33,7 @@ namespace Smile.UI
             scaler.matchWidthOrHeight = 1f;
             Overlay = go.transform;
 
-            var list = new GameObject("Elenco", typeof(RectTransform), typeof(VerticalLayoutGroup));
+            var list = new GameObject("List", typeof(RectTransform), typeof(VerticalLayoutGroup));
             list.transform.SetParent(go.transform, false);
             var rect = (RectTransform)list.transform;
             rect.anchorMin = Vector2.zero;
@@ -67,7 +67,7 @@ namespace Smile.UI
 
         private static void Add(string text, float seconds)
         {
-            var box = new GameObject("Messaggio", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(CanvasGroup));
+            var box = new GameObject("Message", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(CanvasGroup));
             box.transform.SetParent(column, false);
             var image = box.GetComponent<Image>();
             image.sprite = MenuKit.RoundedBox;
@@ -84,7 +84,7 @@ namespace Smile.UI
 
         public static TextMeshProUGUI Label(Transform parent, string text, float size, Color color)
         {
-            var go = new GameObject("Testo", typeof(RectTransform));
+            var go = new GameObject("Text", typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var label = go.AddComponent<TextMeshProUGUI>();
             label.font = MenuKit.Font;

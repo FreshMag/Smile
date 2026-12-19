@@ -2,17 +2,17 @@ using System;
 
 namespace Smile.API
 {
-    /// <summary>Un giocatore sta per morire. Con <see cref="Cancel"/> la morte viene evitata.</summary>
+    /// <summary>A player is about to die. <see cref="Cancel"/> prevents the death.</summary>
     public sealed class PlayerDyingArgs
     {
         public Player Victim { get; internal set; }
-        /// <summary>Chi ha ucciso, o null (caduta, ostacolo...).</summary>
+        /// <summary>Who made the kill, or null (fall, hazard...).</summary>
         public Player Killer { get; internal set; }
         public Actor.DeathType Type { get; internal set; }
         public bool Cancel { get; set; }
     }
 
-    /// <summary>Un giocatore è morto.</summary>
+    /// <summary>A player has died.</summary>
     public sealed class PlayerDiedArgs
     {
         public Player Victim { get; internal set; }
@@ -20,7 +20,7 @@ namespace Smile.API
         public Actor.DeathType Type { get; internal set; }
     }
 
-    /// <summary>Un giocatore sta per ricevere un power-up. <see cref="Type"/> si può cambiare.</summary>
+    /// <summary>A player is about to receive a power-up. <see cref="Type"/> can be changed.</summary>
     public sealed class PowerupStartingArgs
     {
         public Player Player { get; internal set; }
@@ -29,52 +29,52 @@ namespace Smile.API
     }
 
     /// <summary>
-    /// Eventi del gioco. Ci si iscrive in <see cref="ModBase.OnEnable"/> con <c>+=</c>; alla disattivazione della mod
-    /// le iscrizioni vengono tolte da sole. Le mod ricevono gli eventi nell'ordine di caricamento.
+    /// Game events. Subscribe in <see cref="ModBase.OnEnable"/> with <c>+=</c>; when the mod is turned off,
+    /// subscriptions are removed by themselves. Mods receive events in load order.
     /// </summary>
     public sealed class ModEvents
     {
         internal ModEvents(ModContext context) { }
 
-        /// <summary>È cambiata la fase di gioco (precedente, nuova).</summary>
+        /// <summary>The game phase changed (previous, new).</summary>
         public event Action<GameManager.GameState, GameManager.GameState> StateChanged;
 
-        /// <summary>Si apre un menu del gioco o di una mod.</summary>
+        /// <summary>A menu of the game or of a mod opens.</summary>
         public event Action<UIMenuBase> MenuOpened;
         public event Action<UIMenuBase> MenuClosed;
 
-        /// <summary>Parte una partita; i giocatori non sono ancora stati creati. Vero se è una rivincita.</summary>
+        /// <summary>A match starts; players haven't been created yet. True if it is a rematch.</summary>
         public event Action<bool> MatchStarting;
-        /// <summary>Un giocatore (o bot) è stato creato per la partita.</summary>
+        /// <summary>A player (or bot) was created for the match.</summary>
         public event Action<Player> PlayerCreated;
-        /// <summary>La mappa è caricata; nemici, power-up e percorsi dei bot non sono ancora stati calcolati.</summary>
+        /// <summary>The map is loaded; enemies, power-ups and bot paths haven't been worked out yet.</summary>
         public event Action<Level> LevelLoaded;
-        /// <summary>Un giocatore viene messo in campo, a ogni round e a ogni rinascita.</summary>
+        /// <summary>A player is placed on the map, on every round and every respawn.</summary>
         public event Action<Player> PlayerSpawned;
-        /// <summary>Presentazione del round, prima del via.</summary>
+        /// <summary>Round introduction, before the start.</summary>
         public event Action RoundStarting;
-        /// <summary>Via! I giocatori si possono muovere.</summary>
+        /// <summary>Go! Players can move.</summary>
         public event Action RoundStarted;
         public event Action RoundEnded;
-        /// <summary>Qualcuno ha vinto la partita.</summary>
+        /// <summary>Someone won the match.</summary>
         public event Action MatchEnded;
-        /// <summary>Si torna al menu principale.</summary>
+        /// <summary>Back to the main menu.</summary>
         public event Action MatchExited;
 
         public event Action Paused;
         public event Action Resumed;
 
-        /// <summary>Un giocatore sta per morire: si può annullare.</summary>
+        /// <summary>A player is about to die: this can be canceled.</summary>
         public event Action<PlayerDyingArgs> PlayerDying;
         public event Action<PlayerDiedArgs> PlayerDied;
-        /// <summary>Lancio del boomerang riuscito.</summary>
+        /// <summary>A boomerang was thrown.</summary>
         public event Action<Player> DiscThrown;
         public event Action<Player> PlayerDashed;
 
-        /// <summary>Un giocatore sta per ricevere un power-up: si può cambiare o annullare.</summary>
+        /// <summary>A player is about to receive a power-up: it can be changed or canceled.</summary>
         public event Action<PowerupStartingArgs> PowerupStarting;
         public event Action<Player, PowerupType> PowerupStarted;
-        /// <summary>Un power-up non è più attivo sul giocatore.</summary>
+        /// <summary>A power-up is no longer active on the player.</summary>
         public event Action<Player, PowerupType> PowerupEnded;
 
         internal void Clear()
@@ -85,7 +85,7 @@ namespace Smile.API
             DiscThrown = null; PlayerDashed = null; PowerupStarting = null; PowerupStarted = null; PowerupEnded = null;
         }
 
-        // ---- Invio: ogni gestore è isolato, un errore in una mod non ferma le altre ----
+        // ---- Sending: every handler is isolated, an error in one mod doesn't stop the others ----
 
         internal static void RaiseStateChanged(GameManager.GameState a, GameManager.GameState b) => Send("StateChanged", e => e.StateChanged, a, b);
         internal static void RaiseMenuOpened(UIMenuBase m) => Send("MenuOpened", e => e.MenuOpened, m);
@@ -111,7 +111,7 @@ namespace Smile.API
 
         private static void Each(string name, Func<ModEvents, Delegate> pick, Action<Delegate> call)
         {
-            // Copia: un gestore può attivare o disattivare mod.
+            // A copy: a handler may turn mods on or off.
             var mods = new ModContainer[ModManager.Active.Count];
             for (int i = 0; i < mods.Length; i++) mods[i] = ModManager.Active[i];
             foreach (var mod in mods)
@@ -121,7 +121,7 @@ namespace Smile.API
                 foreach (var handler in handlers.GetInvocationList())
                 {
                     try { call(handler); }
-                    catch (Exception e) { mod.ReportError("evento " + name, e); }
+                    catch (Exception e) { mod.ReportError("event " + name, e); }
                 }
             }
         }

@@ -1,5 +1,5 @@
 <Project>
-  <!-- Loader: copiato in BepInEx\plugins\Smile -->
+  <!-- Engine: copied to BepInEx\plugins\Smile -->
   <Target Name="DeployLoader" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'Smile' And '$(Deploy)' == 'true'">
     <ItemGroup>
       <LoaderFiles Include="$(OutDir)Smile.dll;$(OutDir)Smile.pdb;$(OutDir)Smile.xml" />
@@ -7,7 +7,7 @@
     <Copy SourceFiles="@(LoaderFiles)" DestinationFolder="$(GameDir)\BepInEx\plugins\Smile" />
   </Target>
 
-  <!-- Mod: un progetto e' una mod se accanto al .csproj c'e' mod.json. Copiata in <gioco>\Mods\<NomeProgetto> -->
+  <!-- Mods: a project is a mod if there is a mod.json next to its .csproj. Copied to <game>\Mods\<ProjectName> -->
   <PropertyGroup>
     <IsSmileMod Condition="Exists('$(MSBuildProjectDirectory)\mod.json')">true</IsSmileMod>
     <ModDeployDir Condition="'$(ModDeployDir)' == ''">$(GameDir)\Mods\$(MSBuildProjectName)</ModDeployDir>

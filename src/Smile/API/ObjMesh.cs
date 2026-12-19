@@ -8,8 +8,8 @@ using UnityEngine;
 namespace Smile.API
 {
     /// <summary>
-    /// Lettura e scrittura di modelli Wavefront OBJ, il formato più semplice da scambiare con Blender.
-    /// Nell'OBJ l'asse X è invertito rispetto a Unity: esportando e reimportando si torna al punto di partenza.
+    /// Reads and writes Wavefront OBJ models, the simplest format to exchange with Blender.
+    /// The X axis is flipped in OBJ compared to Unity: exporting and importing again gives back the starting model.
     /// </summary>
     public static class ObjMesh
     {
@@ -73,7 +73,7 @@ namespace Smile.API
                             for (int i = 3; i < p.Length; i++)
                             {
                                 int next = Corner(p[i]);
-                                // L'asse invertito ribalta le facce: si inverte anche il verso dei vertici.
+                                // The flipped axis turns faces inside out: the vertex order is reversed too.
                                 current.Add(first); current.Add(next); current.Add(previous);
                                 previous = next;
                             }
@@ -82,10 +82,10 @@ namespace Smile.API
                 }
                 catch (Exception e) when (e is FormatException || e is ArgumentOutOfRangeException || e is IndexOutOfRangeException)
                 {
-                    throw new InvalidDataException(Path.GetFileName(path) + ", riga " + line + ": contenuto OBJ non valido");
+                    throw new InvalidDataException(Path.GetFileName(path) + ", line " + line + ": invalid OBJ content");
                 }
             }
-            if (vertices.Count == 0) throw new InvalidDataException(Path.GetFileName(path) + ": nessuna faccia nel modello");
+            if (vertices.Count == 0) throw new InvalidDataException(Path.GetFileName(path) + ": the model has no faces");
 
             var mesh = new Mesh { name = Path.GetFileNameWithoutExtension(path) };
             if (vertices.Count > 65535) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
@@ -115,7 +115,7 @@ namespace Smile.API
             }
             for (int s = 0; s < mesh.subMeshCount; s++)
             {
-                text.Append("usemtl parte").Append(s).Append('\n');
+                text.Append("usemtl part").Append(s).Append('\n');
                 var t = mesh.GetTriangles(s);
                 for (int i = 0; i < t.Length; i += 3)
                     text.Append("f ").Append(Corner(t[i])).Append(' ').Append(Corner(t[i + 2])).Append(' ').Append(Corner(t[i + 1])).Append('\n');

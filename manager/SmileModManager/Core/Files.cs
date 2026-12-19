@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Microsoft.VisualBasic.FileIO;
@@ -6,10 +7,10 @@ using SearchOption = System.IO.SearchOption;
 
 namespace SmileModManager.Core
 {
-    /// <summary>Operazioni su cartelle usate da installazione e libreria.</summary>
+    /// <summary>Folder operations used by the installer and the library.</summary>
     internal static class Files
     {
-        /// <summary>Sposta una cartella, anche su un altro disco.</summary>
+        /// <summary>Moves a folder, to another drive too.</summary>
         public static void MoveDirectory(string from, string to)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(to));
@@ -18,7 +19,7 @@ namespace SmileModManager.Core
                 Directory.Move(from, to);
                 return;
             }
-            // L'originale si cancella solo a copia finita.
+            // The original is deleted only once the copy is complete.
             CopyDirectory(from, to);
             DeleteDirectory(from);
         }
@@ -51,10 +52,10 @@ namespace SmileModManager.Core
         public static bool IsEmpty(string directory) => !Directory.Exists(directory) || !Directory.EnumerateFileSystemEntries(directory).Any();
 
         public static string Size(long bytes) =>
-            bytes < 1024 * 1024 ? Math.Max(1, bytes / 1024) + " KB" : (bytes / 1048576.0).ToString("0.0") + " MB";
+            bytes < 1024 * 1024 ? Math.Max(1, bytes / 1024) + " KB" : (bytes / 1048576.0).ToString("0.0", CultureInfo.InvariantCulture) + " MB";
     }
 
-    /// <summary>Problema da spiegare all'utente così com'è.</summary>
+    /// <summary>Problem to be shown to the user as it is.</summary>
     public sealed class SmileException : Exception
     {
         public SmileException(string message, Exception inner = null) : base(message, inner) { }

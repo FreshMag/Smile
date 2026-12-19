@@ -10,11 +10,11 @@ using UnityEngine.UI;
 
 namespace Smile.UI
 {
-    /// <summary>Pagina di menu costruita da codice. Il contenuto viene ricreato ogni volta che la pagina compare.</summary>
+    /// <summary>Menu page built from code. The contents are rebuilt every time the page appears.</summary>
     public sealed class ModPage : UIMenuBase
     {
         internal Action<PageBuilder> Build;
-        /// <summary>Chi esegue il contenuto: gli errori vengono attribuiti alla mod giusta.</summary>
+        /// <summary>Who runs the contents: errors are attributed to the right mod.</summary>
         internal ModContext Owner;
         internal Action OnRestore;
 
@@ -41,10 +41,10 @@ namespace Smile.UI
             return page;
         }
 
-        /// <summary>Vero mentre la pagina è sullo schermo.</summary>
+        /// <summary>True while the page is on screen.</summary>
         public bool IsOpen => Game.Menus != null && Game.Menus.GetCurrentMenu() == this;
 
-        /// <summary>Mostra la pagina sopra il menu corrente.</summary>
+        /// <summary>Shows the page on top of the current menu.</summary>
         public void Open()
         {
             if (Game.Menus.IsMenu(this)) return;
@@ -56,10 +56,10 @@ namespace Smile.UI
             if (IsOpen) Game.Menus.PopMenu();
         }
 
-        /// <summary>Ricrea il contenuto mantenendo la voce selezionata.</summary>
+        /// <summary>Rebuilds the contents, keeping the selected item.</summary>
         public void Refresh() => rebuildRequested = true;
 
-        /// <summary>Controllo fatto a ogni fotogramma: appena risponde vero, la pagina viene ricreata.</summary>
+        /// <summary>Check made on every frame: as soon as it returns true, the page is rebuilt.</summary>
         internal void Watch(Func<bool> outdated) => watches.Add(outdated);
 
         public override void Setup()
@@ -89,7 +89,7 @@ namespace Smile.UI
             lastSelection = null;
             base.Init();
             HideLobbyPlayers();
-            // Da qui in poi lo sfondo animato del menu principale è coperto.
+            // From here on, the main menu's animated background is covered.
             if (Game.State == GameManager.GameState.Menu) Game.Menus.mainMenuBGCamera.enabled = false;
             ZoomInWrapper();
             restoreBlocked = true;
@@ -113,7 +113,7 @@ namespace Smile.UI
             restoreCharge = 0f;
         }
 
-        /// <summary>I personaggi della lobby stanno su un piano proprio, sopra i menu: il gioco li nasconde nelle sue pagine, qui serve lo stesso.</summary>
+        /// <summary>Lobby characters are on a plane of their own, above the menus: the game hides them on its pages, and so must we.</summary>
         private void HideLobbyPlayers()
         {
             var canvas = (Game.Menus.GetMenu(MenuType.Lobby) as UIMenuLobby)?.uiPlayersCanvas;
@@ -122,8 +122,8 @@ namespace Smile.UI
             hiddenPlayers.SetActive(false);
         }
 
-        /// <param name="select">Posizione da selezionare.</param>
-        /// <param name="keep">Nome della voce da riselezionare, se c'è ancora: può essersi spostata.</param>
+        /// <param name="select">Position to select.</param>
+        /// <param name="keep">Name of the item to select again, if it is still there: it may have moved.</param>
         private void Rebuild(int select, string keep = null)
         {
             MenuKit.Clear(content);
@@ -131,8 +131,8 @@ namespace Smile.UI
             extraAction = null;
             OnRestore = null;
             var builder = new PageBuilder(this, content);
-            if (Owner != null) Owner.Run("pagina " + name, () => Build(builder));
-            else Plugin.Guard("pagina " + name, () => Build(builder));
+            if (Owner != null) Owner.Run("page " + name, () => Build(builder));
+            else Plugin.Guard("page " + name, () => Build(builder));
 
             items = content.GetComponentsInChildren<Selectable>(false).ToList();
             MenuKit.LinkVertically(items);
@@ -222,11 +222,11 @@ namespace Smile.UI
             restorePrompt.Flash();
             Game.Sound.PlayOneShot("event:/ui/restore_defaults");
             var restore = OnRestore;
-            if (Owner != null) Owner.Run("ripristino", restore); else Plugin.Guard("ripristino", restore);
+            if (Owner != null) Owner.Run("restore defaults", restore); else Plugin.Guard("restore defaults", restore);
             Refresh();
         }
 
-        /// <summary>Indice della voce selezionata tra quelle della pagina, o -1.</summary>
+        /// <summary>Index of the selected item among the page's items, or -1.</summary>
         internal int SelectedIndex
         {
             get
@@ -236,7 +236,7 @@ namespace Smile.UI
             }
         }
 
-        // ---- Lettura di un nuovo tasto ----
+        // ---- Reading a new key ----
 
         private static readonly KeyCode[] keyboardKeys = ((KeyCode[])Enum.GetValues(typeof(KeyCode)))
             .Where(k => k > KeyCode.None && k < KeyCode.Mouse0).Distinct().ToArray();
@@ -265,7 +265,7 @@ namespace Smile.UI
             events.sendNavigationEvents = false;
             string before = label.text;
             label.text = Texts.PressKey;
-            // Il tasto con cui si è scelta la voce deve prima essere rilasciato.
+            // The key used to choose the item must be released first.
             while (Input.anyKey) yield return null;
             yield return null;
             while (!poll()) yield return null;
@@ -287,7 +287,7 @@ namespace Smile.UI
         }
     }
 
-    /// <summary>Descrive il contenuto di una pagina: ogni chiamata aggiunge una riga.</summary>
+    /// <summary>Describes the contents of a page: every call adds a row.</summary>
     public sealed class PageBuilder
     {
         private readonly ModPage page;
@@ -298,13 +298,13 @@ namespace Smile.UI
 
         private string T(string text) => page.Owner != null ? page.Owner.Lang[text] : text;
 
-        /// <summary>Titolo grande, in cima alla pagina.</summary>
+        /// <summary>Large heading, at the top of the page.</summary>
         public void Header(string text) => MenuKit.Header(content, T(text));
-        /// <summary>Titolo di sezione con linea.</summary>
+        /// <summary>Section heading with a line.</summary>
         public void Section(string text) => MenuKit.Section(content, T(text));
-        /// <summary>Testo su tutta la larghezza.</summary>
+        /// <summary>Full-width text.</summary>
         public void Text(string text) => MenuKit.Note(content, T(text), true);
-        /// <summary>Spiegazione della riga precedente.</summary>
+        /// <summary>Explanation of the previous row.</summary>
         public void Help(string text) { if (!string.IsNullOrEmpty(text)) MenuKit.Note(content, T(text), false); }
 
         public void Toggle(string label, bool value, Action<bool> changed, string help = null)
@@ -313,7 +313,7 @@ namespace Smile.UI
             Help(help);
         }
 
-        /// <summary>Scelta con le frecce tra più valori.</summary>
+        /// <summary>Choice between several values with the arrows.</summary>
         public void Choice(string label, string[] options, int selected, Action<int> changed, string help = null)
         {
             MenuKit.Slider(content, T(label), options.Select(T).ToArray(), selected, false, v => Guard(label, () => changed(v)));
@@ -326,13 +326,13 @@ namespace Smile.UI
             Help(help);
         }
 
-        /// <summary>Interruttore "Attiva/Spenta" di una mod.</summary>
+        /// <summary>A mod's on/off switch.</summary>
         internal void ModRow(string label, string onText, bool enabled, Action<bool> changed) =>
             MenuKit.Slider(content, label, new[] { Texts.Off, onText }, enabled ? 1 : 0, true, v => Guard(label, () => changed(v == 1)));
 
         internal void SetExtra(Action action) => page.SetExtra(action);
 
-        /// <summary>Riga per un'impostazione di <see cref="ModConfig"/>.</summary>
+        /// <summary>Row for a setting of <see cref="ModConfig"/>.</summary>
         public void Setting(ConfigEntry entry) => Setting(entry, page.Owner);
 
         internal void Setting(ConfigEntry entry, ModContext owner)
@@ -340,12 +340,12 @@ namespace Smile.UI
             var options = Enumerable.Range(0, entry.OptionCount).Select(entry.OptionText).ToArray();
             if (options.Length == 0) return;
             var control = MenuKit.Slider(content, owner.Lang[entry.Label], options, entry.OptionIndex, entry.IsToggle, v => entry.OptionIndex = v);
-            // Il valore può cambiare anche per mano della mod: la riga deve seguirlo.
+            // The mod itself may change the value too: the row must follow it.
             page.Watch(() => control.value != entry.OptionIndex);
             if (entry.Description != null) Help(owner.Lang[entry.Description]);
         }
 
-        /// <summary>Le voci di un menu di impostazioni, aggiornate quando cambiano le condizioni di <c>ShowIf</c>.</summary>
+        /// <summary>The items of a settings menu, updated when the <c>ShowIf</c> conditions change.</summary>
         internal void Items(ConfigMenu menu, List<ConfigItem> shown, ModContext owner, Action<ConfigMenu> open)
         {
             foreach (var item in shown)
@@ -364,7 +364,7 @@ namespace Smile.UI
                         break;
                     case ConfigButton button:
                         MenuKit.Button(content, owner.Lang[button.Label], owner.Lang[button.Text],
-                            () => { owner.Run("pulsante " + button.Label, button.Clicked); page.Refresh(); });
+                            () => { owner.Run("button " + button.Label, button.Clicked); page.Refresh(); });
                         break;
                 }
                 if (item.Description != null) Help(owner.Lang[item.Description]);
@@ -372,7 +372,7 @@ namespace Smile.UI
             page.Watch(() => !menu.Shown(owner).SequenceEqual(shown));
         }
 
-        /// <summary>Tre righe per cambiare un tasto: tastiera 1, tastiera 2, gamepad.</summary>
+        /// <summary>Three rows to change a key: keyboard 1, keyboard 2, gamepad.</summary>
         public void Key(KeyBind bind) => Key(bind, page.Owner);
 
         internal void Key(KeyBind bind, ModContext owner)
@@ -391,10 +391,10 @@ namespace Smile.UI
             control.delayOnClick = false;
         }
 
-        /// <summary>Tenendo premuto il tasto "ripristina" viene eseguita questa azione.</summary>
+        /// <summary>Runs this action when the "restore" key is held down.</summary>
         public void OnRestore(Action restore) => page.OnRestore = restore;
 
-        /// <summary>Aggiorna la pagina dopo aver cambiato qualcosa che ne modifica le righe.</summary>
+        /// <summary>Updates the page after changing something that affects its rows.</summary>
         public void Refresh() => page.Refresh();
 
         private void Guard(string where, Action action)

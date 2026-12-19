@@ -1,9 +1,9 @@
 <Project>
   <!--
-    Impostazioni condivise da loader e mod.
-    Per usare un'altra cartella di gioco: crea local.props accanto a questo file con
+    Settings shared by the engine and the mods.
+    To use a different game folder, create local.props next to this file with
       <Project><PropertyGroup><GameDir>D:\...\Boomerang Fu</GameDir></PropertyGroup></Project>
-    oppure imposta la variabile d'ambiente BOOMERANGFU_DIR.
+    or set the BOOMERANGFU_DIR environment variable.
   -->
   <Import Project="$(MSBuildThisFileDirectory)local.props" Condition="Exists('$(MSBuildThisFileDirectory)local.props')" />
 
@@ -13,10 +13,10 @@
     <GameDir Condition="'$(GameDir)' == ''">$(BOOMERANGFU_DIR)</GameDir>
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Boomerang Fu</GameDir>
     <GameManaged>$(GameDir)\Boomerang Fu_Data\Managed</GameManaged>
-    <!-- Senza il gioco (GitHub Actions, oppure con -p:SenzaGioco=true) si compila con i nomi e le firme in "riferimenti". -->
-    <SenzaGioco Condition="'$(SenzaGioco)' == '' And !Exists('$(GameManaged)\Assembly-CSharp.dll')">true</SenzaGioco>
-    <GameManaged Condition="'$(SenzaGioco)' == 'true'">$(MSBuildThisFileDirectory)riferimenti</GameManaged>
-    <!-- Le librerie di BepInEx si prendono dalla copia del progetto, scaricata da "smile prepara". -->
+    <!-- Without the game (GitHub Actions, or with -p:WithoutGame=true), the build uses the names and signatures in "references". -->
+    <WithoutGame Condition="'$(WithoutGame)' == '' And !Exists('$(GameManaged)\Assembly-CSharp.dll')">true</WithoutGame>
+    <GameManaged Condition="'$(WithoutGame)' == 'true'">$(MSBuildThisFileDirectory)references</GameManaged>
+    <!-- BepInEx libraries come from the project's own copy, downloaded by "smile setup". -->
     <BepInExDir>$(MSBuildThisFileDirectory).tools\bepinex\5.4.23.6</BepInExDir>
     <BepInExCore>$(BepInExDir)\BepInEx\core</BepInExCore>
     <BepInExCore Condition="!Exists('$(BepInExCore)')">$(GameDir)\BepInEx\core</BepInExCore>
@@ -25,10 +25,10 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <!-- Richiesto dal "publicizer": permette di usare i membri privati del gioco come fossero pubblici. -->
+    <!-- Needed by the "publicizer": it lets the code use the game's private members as if they were public. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DebugType>portable</DebugType>
-    <!-- Nei file distribuiti non restano i percorsi di questo computer. -->
+    <!-- Keeps this computer's paths out of the distributed files. -->
     <PathMap>$(MSBuildThisFileDirectory)=/smile/</PathMap>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
@@ -43,7 +43,7 @@
     <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" />
   </ItemGroup>
 
-  <!-- Assembly del gioco (con membri privati accessibili) e librerie usate dal gioco -->
+  <!-- The game's assemblies (with private members accessible) and the libraries the game uses -->
   <ItemGroup>
     <Reference Include="Assembly-CSharp" HintPath="$(GameManaged)\Assembly-CSharp.dll" Publicize="true" Private="false" />
     <Reference Include="Assembly-CSharp-firstpass" HintPath="$(GameManaged)\Assembly-CSharp-firstpass.dll" Private="false" />

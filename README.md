@@ -1,121 +1,121 @@
 <div align="center">
-  <img src="docs/immagini/smile.png" width="96" alt="">
+  <img src="docs/images/smile.png" width="96" alt="">
 
   # Smile
 
-  Le mod per Boomerang Fu: un motore che le carica nel gioco e un programma per gestirle.
+  Mods for Boomerang Fu: an engine that loads them into the game and a program to manage them.
 
-  [![Versione](https://img.shields.io/github/v/release/FreshMag/Smile?label=versione)](https://github.com/FreshMag/Smile/releases/latest)
-  [![Compilazione](https://github.com/FreshMag/Smile/actions/workflows/rilascio.yml/badge.svg)](https://github.com/FreshMag/Smile/actions/workflows/rilascio.yml)
-  [![Licenza](https://img.shields.io/badge/licenza-Apache--2.0-blue)](LICENSE)
+  [![Version](https://img.shields.io/github/v/release/FreshMag/Smile?label=version)](https://github.com/FreshMag/Smile/releases/latest)
+  [![Build](https://github.com/FreshMag/Smile/actions/workflows/release.yml/badge.svg)](https://github.com/FreshMag/Smile/actions/workflows/release.yml)
+  [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-  **[Scarica SmileModManager.exe](https://github.com/FreshMag/Smile/releases/latest/download/SmileModManager.exe)**
+  **[Download SmileModManager.exe](https://github.com/FreshMag/Smile/releases/latest/download/SmileModManager.exe)**
 </div>
 
-![La finestra di SmileModManager, con le mod a sinistra e la scheda di una mod a destra](docs/immagini/smilemodmanager.png)
+![The SmileModManager window, with the mods on the left and one mod's page on the right](docs/images/smilemodmanager.png)
 
-- **Smile** è il motore: carica le mod e aggiunge la voce **Mods** al menu del gioco.
-- **SmileModManager** installa Smile nel gioco, importa le mod e le gestisce. Rimuove anche tutto, lasciando il gioco com'era.
-- I file **`.smile`** sono le mod pronte da importare.
+- **Smile** is the engine: it loads mods and adds **Mods** to the game's menu.
+- **SmileModManager** installs Smile into the game, imports mods and manages them. It can also remove everything and leave the game as it was.
+- **`.smile`** files are mods ready to import.
 
-Nessun file originale del gioco viene modificato. Smile è fatto per la versione Steam 1.4.2 su Windows 10 o 11.
+None of the game's original files are modified. Smile is made for Steam version 1.4.2 on Windows 10 or 11.
 
-## Installazione
+## Installation
 
-1. Scarica **[SmileModManager.exe](https://github.com/FreshMag/Smile/releases/latest/download/SmileModManager.exe)**. È un file solo: mettilo dove vuoi, non si installa.
-2. Chiudi Boomerang Fu e apri SmileModManager. Il gioco viene trovato da solo; se non succede, premi **Scegli un'altra cartella…** e indica quella che contiene `Boomerang Fu.exe`.
-3. Premi **Installa Smile**.
-4. Scarica le mod che vuoi dalla [pagina dei rilasci](https://github.com/FreshMag/Smile/releases/latest), per esempio `Sprint-….smile`, e trascinale nella finestra.
-5. Premi **Gioca**. Nel menu principale trovi la voce **Mods**.
+1. Download **[SmileModManager.exe](https://github.com/FreshMag/Smile/releases/latest/download/SmileModManager.exe)**. It is a single file: put it wherever you like, there is nothing to install.
+2. Close Boomerang Fu and open SmileModManager. It finds the game by itself; if it doesn't, press **Choose another folder…** and select the one that contains `Boomerang Fu.exe`.
+3. Press **Install Smile**.
+4. Download the mods you want from the [releases page](https://github.com/FreshMag/Smile/releases/latest), for example `Sprint-….smile`, and drag them into the window.
+5. Press **Play**. You'll find **Mods** in the main menu.
 
-Il programma non ha una firma digitale, quindi al primo avvio Windows può mostrare un avviso: **Ulteriori informazioni**, poi **Esegui comunque**. Per controllare il file scaricato, confronta la sua impronta con quella in `SHA256SUMS.txt`, nella stessa pagina:
+The program isn't digitally signed, so Windows may show a warning the first time you open it: choose **More info**, then **Run anyway**. To check the downloaded file, compare its hash with the one in `SHA256SUMS.txt`, on the same page:
 
 ```powershell
 Get-FileHash .\SmileModManager.exe
 ```
 
-### Aggiornare
+### Updating
 
-Scarica il nuovo `SmileModManager.exe`, aprilo e premi **Aggiorna Smile**. Mod e impostazioni restano al loro posto.
+Download the new `SmileModManager.exe`, open it and press **Update Smile**. Mods and settings stay in place.
 
-### Rimuovere
+### Removing
 
-In SmileModManager premi la riga in basso a sinistra, con la versione di Smile, poi **Rimuovi Smile…**. Nella cartella restano solo i file originali del gioco. Le mod si possono conservare: tornano se reinstalli Smile.
+In SmileModManager press the row at the bottom left, the one with Smile's version, then **Remove Smile…**. Only the game's original files stay in the folder. You can keep your mods: they come back if you reinstall Smile.
 
 <details>
-<summary>Installare a mano, senza SmileModManager</summary>
+<summary>Installing by hand, without SmileModManager</summary>
 
-1. Scarica `Smile-….zip` dalla [pagina dei rilasci](https://github.com/FreshMag/Smile/releases/latest) ed estrailo nella cartella del gioco, accanto a `Boomerang Fu.exe`.
-2. Crea lì la cartella `Mods`. Un file `.smile` è uno zip: estrai ogni mod in una sua cartella, per esempio `Mods\Sprint`.
+1. Download `Smile-….zip` from the [releases page](https://github.com/FreshMag/Smile/releases/latest) and extract it into the game folder, next to `Boomerang Fu.exe`.
+2. Create a `Mods` folder there. A `.smile` file is a zip: extract each mod into a folder of its own, for example `Mods\Sprint`.
 
-Per rimuovere tutto cancella `BepInEx`, `Mods`, `winhttp.dll`, `doorstop_config.ini` e `.doorstop_version`.
+To remove everything, delete `BepInEx`, `Mods`, `winhttp.dll`, `doorstop_config.ini` and `.doorstop_version`.
 </details>
 
-## Mod incluse
+## Included mods
 
-- **Corsa** (`Sprint`): si corre a velocità ×1,5 tenendo premuto **Spazio** (tastiera 1), **Maiusc sinistro** (tastiera 2) o la **levetta sinistra** (gamepad). Mentre si mira o si richiama il boomerang non ha effetto.
-- **Esempi**: il power-up "Gigante", la modalità "Caccia alla corona" e menu di impostazioni. È pensata per chi vuole creare mod; appena importata è spenta.
+- **Sprint**: run 1.5 times faster while holding **Space** (keyboard 1), **Left Shift** (keyboard 2) or the **left stick** (gamepad). It has no effect while you aim or recall the boomerang.
+- **Examples**: the "Giant" power-up, the "Crown hunt" mode and some settings menus. It is meant for people who want to make mods, and is off when you first import it.
 
-## Nel gioco
+## In the game
 
-La voce **Mods** elenca le mod nell'ordine di caricamento. I cambiamenti valgono subito e restano salvati.
+**Mods** lists your mods in load order. Changes apply right away and are saved.
 
-| Azione | Tastiera |
+| Action | Keyboard |
 |---|---|
-| Accendere o spegnere una mod | Invio, oppure ← → |
-| Aprire impostazioni, tasti e ordine di caricamento della mod | L |
-| Ripristinare i valori iniziali della pagina aperta | L tenuto premuto |
-| Cambiare un tasto | Invio, poi il nuovo tasto. Backspace lo toglie, Esc annulla |
+| Turn a mod on or off | Enter, or ← → |
+| Open a mod's settings, keys and load order | L |
+| Reset the open page to its defaults | Hold L |
+| Change a key | Enter, then the new key. Backspace removes it, Esc cancels |
 
-Con il gamepad si usano i pulsanti indicati in fondo alla pagina. Ogni mod può avere le proprie impostazioni, divise in menu e sotto-menu:
+With a gamepad, use the buttons shown at the bottom of the page. Each mod can have its own settings, split into menus and sub-menus:
 
-![Una pagina di impostazioni della mod Esempi nel gioco](docs/immagini/impostazioni.png)
+![A settings page of the Examples mod in the game](docs/images/settings.png)
 
 ## In SmileModManager
 
-| Per | Si fa così |
+| To | Do this |
 |---|---|
-| Importare una mod | Trascina il file `.smile` nella finestra, oppure **Importa una mod…**. Prima di confermare si vedono immagini, descrizione e contenuto |
-| Accendere o spegnere | L'interruttore accanto al nome. La faccina sorride se la mod è attiva, dorme se è spenta, è triste se non può partire: il motivo è scritto sotto il nome |
-| Cambiare l'ordine di caricamento | Trascina la riga, oppure Alt+↑ e Alt+↓. Se due mod cambiano la stessa cosa, vince quella caricata dopo |
-| Condividere una mod | **Crea pacchetto…** nella sua scheda |
-| Giocare una volta senza mod | Riga in basso a sinistra, poi **Metti in pausa le mod** |
+| Import a mod | Drag the `.smile` file into the window, or press **Import a mod…**. You see its images, description and contents before you confirm |
+| Turn it on or off | Use the switch next to its name. The face smiles if the mod is on, sleeps if it is off and is sad if it can't start: the reason is written under the name |
+| Change the load order | Drag the row, or press Alt+↑ and Alt+↓. If two mods change the same thing, the one loaded later wins |
+| Share a mod | **Create package…** on its page |
+| Play once without mods | Press the row at the bottom left, then **Pause mods** |
 
-Mentre il gioco è aperto il manager non cambia niente: usa il menu **Mods** del gioco. Le mod rimosse vanno nel Cestino.
+While the game is running the manager doesn't change anything: use the game's **Mods** menu. Removed mods go to the Recycle Bin.
 
-## Creare una mod
+## Making a mod
 
-Servono il gioco, [Git](https://git-scm.com) e il [.NET SDK 11](https://dotnet.microsoft.com/download).
+You need the game, [Git](https://git-scm.com) and the [.NET SDK 11](https://dotnet.microsoft.com/download).
 
 ```powershell
 git clone https://github.com/FreshMag/Smile
 cd Smile
-.\smile installa
-.\smile nuova SuperSalto iltuonome
-.\smile compila SuperSalto
+.\smile install
+.\smile new SuperJump yourname
+.\smile build SuperJump
 ```
 
-`installa` mette nel gioco Smile e le mod incluse, `nuova` crea il progetto in `mods\SuperSalto`, `compila` lo copia nel gioco. `.\smile pacchetto SuperSalto` crea il file `.smile` da condividere. Per sostituire solo grafica e suoni non serve scrivere codice.
+`install` puts Smile and the included mods into the game, `new` creates the project in `mods\SuperJump`, `build` copies it into the game. `.\smile package SuperJump` creates the `.smile` file to share. You don't need to write any code to replace graphics and sounds.
 
-- [Guida per creare mod](docs/GUIDA_MOD.md): tasti, impostazioni, power-up, modalità, menu, modelli, suoni
-- [Il formato `.smile`](docs/FORMATO_SMILE.md)
-- [Com'è fatto il gioco](docs/ANALISI_GIOCO.md)
+- [Modding guide](docs/MODDING_GUIDE.md): keys, settings, power-ups, modes, menus, models, sounds
+- [The `.smile` format](docs/SMILE_FORMAT.md)
+- [How the game works](docs/GAME_ANALYSIS.md)
 
-## Se qualcosa non va
+## If something goes wrong
 
-- **Una mod si è fermata.** Una mod che continua a dare errori viene fermata da sola; il motivo compare nel menu Mods.
-- **Serve capire che cosa è successo.** In SmileModManager premi **Apri il registro** (`BepInEx\LogOutput.log` nella cartella del gioco). Allegalo quando [segnali un problema](https://github.com/FreshMag/Smile/issues), con le versioni di Smile e delle mod.
-- **Il gioco si è aggiornato e non parte più.** Metti in pausa le mod e controlla se c'è una nuova versione di Smile.
-- **I file originali sono rovinati.** In SmileModManager premi **Verifica i file con Steam**.
+- **A mod stopped.** Smile stops a mod that keeps failing; the reason appears in the Mods menu.
+- **You want to know what happened.** In SmileModManager press **Open the log** (`BepInEx\LogOutput.log` in the game folder). Attach it when you [report a problem](https://github.com/FreshMag/Smile/issues), with the versions of Smile and of the mods.
+- **The game was updated and no longer starts.** Pause mods and check whether there is a new version of Smile.
+- **The original files are damaged.** In SmileModManager press **Verify files with Steam**.
 
-Le mod sono programmi e nel gioco possono fare ciò che può fare un programma: importa solo quelle di cui ti fidi.
+Mods are programs, and in the game they can do anything a program can do: import only the ones you trust.
 
-## Contribuire
+## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) spiega come compilare, provare e proporre modifiche, e come nascono i rilasci. Le novità di ogni versione sono nella [pagina dei rilasci](https://github.com/FreshMag/Smile/releases).
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to build, test and propose changes, and how releases are made. What's new in each version is on the [releases page](https://github.com/FreshMag/Smile/releases).
 
-## Licenza
+## License
 
-Smile è distribuito con licenza [Apache 2.0](LICENSE). I pacchetti contengono BepInEx, UnityDoorstop, HarmonyX, MonoMod, Mono.Cecil e Newtonsoft.Json, ognuno con la [propria licenza](manager/SmileModManager/Resources/LICENZE.txt).
+Smile is distributed under the [Apache 2.0](LICENSE) license. The packages contain BepInEx, UnityDoorstop, HarmonyX, MonoMod, Mono.Cecil and Newtonsoft.Json, each under [its own license](manager/SmileModManager/Resources/LICENSES.txt).
 
-È un progetto amatoriale, non collegato a Cranky Watermelon né approvato da loro. Boomerang Fu e la sua grafica, visibile nelle immagini, appartengono ai rispettivi autori. Per usare Smile serve una copia del gioco.
+This is a fan project, not affiliated with or endorsed by Cranky Watermelon. Boomerang Fu and its artwork, visible in the images, belong to their respective owners. You need a copy of the game to use Smile.

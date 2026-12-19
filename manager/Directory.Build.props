@@ -1,9 +1,9 @@
 <Project>
-  <!-- Il programma gira fuori dal gioco: non eredita i riferimenti alle librerie del gioco usati dalle mod. -->
+  <!-- The program runs outside the game: it doesn't inherit the references to game libraries used by mods. -->
   <Import Project="$(MSBuildThisFileDirectory)..\local.props" Condition="Exists('$(MSBuildThisFileDirectory)..\local.props')" />
   <Import Project="$(MSBuildThisFileDirectory)..\Version.props" />
   <PropertyGroup>
-    <!-- net472 è già presente in Windows 10 e 11: un solo .exe, niente da installare. -->
+    <!-- net472 comes with Windows 10 and 11: a single .exe, nothing to install. -->
     <TargetFramework>net472</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>

@@ -1,15 +1,15 @@
-# Codice decompilato, strumenti scaricati e copie di sicurezza: non vanno pubblicati.
+# Decompiled code, downloaded tools and backups: never publish them.
 .reference/
 .tools/
 backup/
 
-# File prodotti
+# Build output
 bin/
 obj/
 dist/
 node_modules/
 
-# Impostazioni di questo computer
+# Settings of this computer
 local.props
 .vs/
 .vscode/

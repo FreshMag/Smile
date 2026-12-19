@@ -8,7 +8,7 @@ using System.Windows.Media;
 
 namespace SmileModManager.UI
 {
-    /// <summary>Il Markdown che serve a una descrizione: titoli, elenchi, grassetto, corsivo, codice e link.</summary>
+    /// <summary>The Markdown a description needs: headings, lists, bold, italic, code and links.</summary>
     internal static class Markdown
     {
         private static readonly Regex Marks = new Regex(@"\*\*(?<b>.+?)\*\*|\*(?<i>[^*]+)\*|`(?<c>[^`]+)`|\[(?<t>[^\]]+)\]\((?<u>[^)\s]+)\)");
@@ -18,7 +18,7 @@ namespace SmileModManager.UI
             panel.Children.Clear();
             string paragraph = "";
             bool code = false;
-            void Flush() { if (paragraph != "") Add(panel, paragraph, "Testo", new Thickness(0, 0, 0, 12)); paragraph = ""; }
+            void Flush() { if (paragraph != "") Add(panel, paragraph, "Body", new Thickness(0, 0, 0, 12)); paragraph = ""; }
 
             foreach (var raw in text.Replace("\r", "").Split('\n'))
             {
@@ -26,7 +26,7 @@ namespace SmileModManager.UI
                 string line = raw.Trim();
                 if (code)
                 {
-                    var block = Add(panel, "", "Testo", new Thickness(12, 0, 0, 0));
+                    var block = Add(panel, "", "Body", new Thickness(12, 0, 0, 0));
                     block.Text = raw;
                     block.FontFamily = new FontFamily("Consolas");
                 }
@@ -41,7 +41,7 @@ namespace SmileModManager.UI
                     Flush();
                     int space = line.IndexOf(' ');
                     string mark = char.IsDigit(line[0]) ? line.Substring(0, space) : "•";
-                    Add(panel, mark + "  " + line.Substring(space).Trim(), "Testo", new Thickness(8, 0, 0, 4));
+                    Add(panel, mark + "  " + line.Substring(space).Trim(), "Body", new Thickness(8, 0, 0, 4));
                 }
                 else paragraph += (paragraph == "" ? "" : " ") + line;
             }
@@ -67,12 +67,12 @@ namespace SmileModManager.UI
             return block;
         }
 
-        /// <summary>Solo pagine web: un link di una mod non deve poter avviare programmi. Null se non lo è.</summary>
+        /// <summary>Web pages only: a mod's link must not be able to start programs. Null if it isn't one.</summary>
         public static Hyperlink Link(string text, string address)
         {
             if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || (uri.Scheme != "https" && uri.Scheme != "http")) return null;
             var link = new Hyperlink(new Run(text)) { ToolTip = uri.AbsoluteUri };
-            link.SetResourceReference(TextElement.ForegroundProperty, "Alga");
+            link.SetResourceReference(TextElement.ForegroundProperty, "Seaweed");
             link.Click += (_, __) => Process.Start(uri.AbsoluteUri);
             return link;
         }

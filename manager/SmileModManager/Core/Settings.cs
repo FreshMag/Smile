@@ -4,23 +4,39 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace SmileModManager.Core
 {
-    /// <summary>Preferenze del programma, in %LOCALAPPDATA%\SmileModManager.</summary>
+    /// <summary>The program's preferences, in %LOCALAPPDATA%\SmileModManager.</summary>
     public sealed class Settings
     {
-        [JsonProperty("gioco")] public string GamePath;
+        [JsonProperty("game")] public string GamePath;
 
         public static string Folder { get; set; } =
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SmileModManager");
-        public static string SavedMods => Path.Combine(Folder, "Mod conservate");
-        private static string FilePath => Path.Combine(Folder, "preferenze.json");
+        public static string SavedMods => Path.Combine(Folder, "Saved mods");
+        private static string FilePath => Path.Combine(Folder, "settings.json");
 
         public static Settings Load()
         {
+            Upgrade();
             try { return JsonConvert.DeserializeObject<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); }
             catch (Exception e) when (e is IOException || e is JsonException || e is UnauthorizedAccessException) { return new Settings(); }
+        }
+
+        /// <summary>Converts what version 1.1.0 left in the folder, when its names were in Italian.</summary>
+        private static void Upgrade()
+        {
+            string file = Path.Combine(Folder, "preferenze.json"), mods = Path.Combine(Folder, "Mod conservate");
+            try
+            {
+                if (Directory.Exists(mods) && !Directory.Exists(SavedMods)) Directory.Move(mods, SavedMods);
+                if (!File.Exists(file)) return;
+                if (!File.Exists(FilePath)) new Settings { GamePath = (string)JObject.Parse(File.ReadAllText(file))["gioco"] }.Save();
+                File.Delete(file);
+            }
+            catch (Exception e) when (e is IOException || e is JsonException || e is UnauthorizedAccessException || e is ArgumentException) { }
         }
 
         public void Save()
@@ -30,13 +46,25 @@ namespace SmileModManager.Core
         }
     }
 
-    /// <summary>Apertura dei file .smile con un doppio clic, solo per l'utente corrente.</summary>
+    /// <summary>Opens .smile files with a double click, for the current user only.</summary>
     public static class FileAssociation
     {
-        private const string Classes = @"Software\Classes\", Kind = "SmileModManager.Pacchetto";
+        private const string Classes = @"Software\Classes\", Kind = "SmileModManager.Package";
+        // Name used up to version 1.1.0.
+        private const string OldKind = "SmileModManager.Pacchetto";
 
         private static string Program => Assembly.GetExecutingAssembly().Location;
         private static string Command => "\"" + Program + "\" \"%1\"";
+
+        /// <summary>Renews the association made by version 1.1.0 for this same program.</summary>
+        public static void Upgrade()
+        {
+            using (var ext = Registry.CurrentUser.OpenSubKey(Classes + SmilePackage.Extension))
+            using (var cmd = Registry.CurrentUser.OpenSubKey(Classes + OldKind + @"\shell\open\command"))
+                if (ext?.GetValue(null) as string != OldKind || cmd?.GetValue(null) as string != Command) return;
+            Set(true);
+            Registry.CurrentUser.DeleteSubKeyTree(Classes + OldKind, false);
+        }
 
         public static bool IsActive
         {
@@ -53,14 +81,14 @@ namespace SmileModManager.Core
             if (active)
             {
                 Write(SmilePackage.Extension, Kind);
-                Write(Kind, "Mod Smile per Boomerang Fu");
+                Write(Kind, "Smile mod for Boomerang Fu");
                 Write(Kind + @"\DefaultIcon", Program + ",0");
                 Write(Kind + @"\shell\open\command", Command);
             }
             else
             {
                 Registry.CurrentUser.DeleteSubKeyTree(Classes + Kind, false);
-                // L'estensione si tocca solo se è ancora assegnata a questo programma.
+                // The extension is only touched if it still belongs to this program.
                 using (var ext = Registry.CurrentUser.OpenSubKey(Classes + SmilePackage.Extension, true))
                     if (ext?.GetValue(null) as string == Kind) ext.DeleteValue("");
             }

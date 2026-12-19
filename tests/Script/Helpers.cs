@@ -4,7 +4,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-/// <summary>Funzioni comuni agli script di collaudo.</summary>
+/// <summary>Functions shared by the test scripts.</summary>
 public static class T
 {
     public static void Say(object o) => FuHarness.Harness.Out.AppendLine(o == null ? "null" : o.ToString());

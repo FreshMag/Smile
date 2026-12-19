@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:SmileModManager.UI"
         Title="SmileModManager" Icon="/Resources/smile.ico" Width="1120" Height="760" MinWidth="820" MinHeight="560"
-        WindowStartupLocation="CenterScreen" Background="White" Foreground="{StaticResource Inchiostro}" FontFamily="Segoe UI"
+        WindowStartupLocation="CenterScreen" Background="White" Foreground="{StaticResource Ink}" FontFamily="Segoe UI"
         UseLayoutRounding="True" AllowDrop="True" DragEnter="OnFilesOver" DragOver="OnFilesOver" DragLeave="OnFilesLeave" Drop="OnFilesDropped"
         PreviewKeyDown="OnKey" Activated="OnActivated">
   <Grid x:Name="Everything">
@@ -12,15 +12,15 @@
       <ColumnDefinition />
     </Grid.ColumnDefinitions>
 
-    <!-- Elenco, nell'ordine in cui il gioco carica le mod -->
-    <DockPanel Background="{StaticResource Giallo}">
-      <TextBlock DockPanel.Dock="Top" Text="Le tue mod" Style="{StaticResource H1}" FontSize="28" Margin="24,22,24,2" />
+    <!-- The list, in the order the game loads the mods -->
+    <DockPanel Background="{StaticResource Yellow}">
+      <TextBlock DockPanel.Dock="Top" Text="Your mods" Style="{StaticResource H1}" FontSize="28" Margin="24,22,24,2" />
       <TextBlock x:Name="OrderHint" DockPanel.Dock="Top" Margin="24,0,24,14" TextWrapping="Wrap" FontSize="13"
-                 Text="Si caricano dall'alto in basso. Trascinale per cambiare l'ordine." />
+                 Text="They load from top to bottom. Drag them to change the order." />
 
       <StackPanel DockPanel.Dock="Bottom" Margin="16,12,16,16">
-        <Button x:Name="ImportButton" Content="Importa una mod…" Style="{StaticResource SuGiallo}" Click="OnImport" />
-        <Button x:Name="PlayButton" Content="Gioca" Style="{StaticResource Principale}" FontSize="17" Padding="16,12" Margin="0,8,0,0" Click="OnPlay" />
+        <Button x:Name="ImportButton" Content="Import a mod…" Style="{StaticResource OnYellow}" Click="OnImport" />
+        <Button x:Name="PlayButton" Content="Play" Style="{StaticResource Primary}" FontSize="17" Padding="16,12" Margin="0,8,0,0" Click="OnPlay" />
         <Button x:Name="EngineButton" Background="Transparent" HorizontalContentAlignment="Left" Padding="8,8" Margin="0,8,0,0" FontWeight="Normal" Click="OnShowEngine"
                 AutomationProperties.Name="{Binding Text, ElementName=EngineLine}">
           <StackPanel Orientation="Horizontal">
@@ -31,7 +31,7 @@
       </StackPanel>
 
       <ListBox x:Name="List" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,-2,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-               HorizontalContentAlignment="Stretch" SelectionChanged="OnSelect" AutomationProperties.Name="Mod installate" FocusVisualStyle="{x:Null}"
+               HorizontalContentAlignment="Stretch" SelectionChanged="OnSelect" AutomationProperties.Name="Installed mods" FocusVisualStyle="{x:Null}"
                PreviewMouseLeftButtonDown="OnRowPress" PreviewMouseMove="OnRowDrag" PreviewMouseLeftButtonUp="OnRowRelease" LostMouseCapture="OnRowLost">
         <ListBox.ItemContainerStyle>
           <Style TargetType="ListBoxItem">
@@ -41,7 +41,7 @@
                 <Style>
                   <Setter Property="Control.Template">
                     <Setter.Value>
-                      <ControlTemplate><Rectangle Margin="16,0,2,2" RadiusX="10" RadiusY="10" Stroke="{StaticResource Inchiostro}" StrokeThickness="2" /></ControlTemplate>
+                      <ControlTemplate><Rectangle Margin="16,0,2,2" RadiusX="10" RadiusY="10" Stroke="{StaticResource Ink}" StrokeThickness="2" /></ControlTemplate>
                     </Setter.Value>
                   </Setter>
                 </Style>
@@ -50,13 +50,13 @@
             <Setter Property="Template">
               <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                  <!-- La riga scelta è bianca e tocca il bordo: continua nel pannello accanto. -->
-                  <Border x:Name="Riga" Margin="16,0,0,2" CornerRadius="10,0,0,10" Background="Transparent" Padding="12">
+                  <!-- The selected row is white and touches the edge: it continues into the panel next to it. -->
+                  <Border x:Name="Row" Margin="16,0,0,2" CornerRadius="10,0,0,10" Background="Transparent" Padding="12">
                     <ContentPresenter />
                   </Border>
                   <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Riga" Property="Background" Value="{StaticResource GialloScuro}" /></Trigger>
-                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Riga" Property="Background" Value="White" /></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{StaticResource DarkYellow}" /></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="White" /></Trigger>
                   </ControlTemplate.Triggers>
                 </ControlTemplate>
               </Setter.Value>
@@ -79,32 +79,32 @@
     </DockPanel>
 
     <DockPanel Grid.Column="1">
-      <Border x:Name="Running" DockPanel.Dock="Top" Background="{StaticResource Alga}" Padding="32,10" Visibility="Collapsed">
-        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" Text="Boomerang Fu è aperto: ora le mod si accendono e spengono dal suo menu Mods." />
+      <Border x:Name="Running" DockPanel.Dock="Top" Background="{StaticResource Seaweed}" Padding="32,10" Visibility="Collapsed">
+        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" Text="Boomerang Fu is running: turn mods on and off from its Mods menu for now." />
       </Border>
       <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
         <Grid>
-          <!-- Scheda di una mod -->
+          <!-- A mod's page -->
           <StackPanel x:Name="ModPanel" Visibility="Collapsed">
-            <Grid x:Name="Cover" Height="300" Background="{StaticResource Fumo}" ClipToBounds="True">
+            <Grid x:Name="Cover" Height="300" Background="{StaticResource Smoke}" ClipToBounds="True">
               <Image x:Name="CoverImage" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
-              <ui:Face x:Name="CoverFace" Width="120" Height="120" Fill="{StaticResource Giallo}" />
+              <ui:Face x:Name="CoverFace" Width="120" Height="120" Fill="{StaticResource Yellow}" />
             </Grid>
             <StackPanel Margin="32,24,32,32">
               <TextBlock x:Name="ModName" Style="{StaticResource H1}" />
-              <TextBlock x:Name="ModMeta" Style="{StaticResource Nota}" Margin="0,2,0,0" />
-              <Border x:Name="ProblemBox" Background="{StaticResource Anguria}" CornerRadius="8" Padding="14,10" Margin="0,16,0,0" HorizontalAlignment="Left">
-                <TextBlock x:Name="ProblemText" Style="{StaticResource Testo}" Foreground="White" />
+              <TextBlock x:Name="ModMeta" Style="{StaticResource Note}" Margin="0,2,0,0" />
+              <Border x:Name="ProblemBox" Background="{StaticResource Watermelon}" CornerRadius="8" Padding="14,10" Margin="0,16,0,0" HorizontalAlignment="Left">
+                <TextBlock x:Name="ProblemText" Style="{StaticResource Body}" Foreground="White" />
               </Border>
-              <TextBlock x:Name="ModDescription" Style="{StaticResource Testo}" FontSize="17" LineHeight="25" Margin="0,16,0,0" />
+              <TextBlock x:Name="ModDescription" Style="{StaticResource Body}" FontSize="17" LineHeight="25" Margin="0,16,0,0" />
               <WrapPanel Margin="0,18,0,0">
-                <Button x:Name="SwitchButton" Style="{StaticResource Principale}" Margin="0,0,8,8" Click="OnSwitchSelected" />
-                <Button x:Name="UpButton" Content="Carica prima" ToolTip="Alt+Freccia su" Margin="0,0,8,8" Click="OnUp" />
-                <Button x:Name="DownButton" Content="Carica dopo" ToolTip="Alt+Freccia giù" Margin="0,0,8,8" Click="OnDown" />
-                <Button Content="Apri cartella" Margin="0,0,8,8" Click="OnOpenModFolder" />
-                <Button x:Name="ExportButton" Content="Crea pacchetto…" ToolTip="Salva la mod in un file .smile da condividere" Margin="0,0,8,8" Click="OnExport" />
-                <Button x:Name="ResetButton" Content="Azzera impostazioni" Margin="0,0,8,8" Click="OnReset" />
-                <Button x:Name="DeleteButton" Content="Rimuovi…" Style="{StaticResource Toglie}" Margin="0,0,8,8" Click="OnDelete" />
+                <Button x:Name="SwitchButton" Style="{StaticResource Primary}" Margin="0,0,8,8" Click="OnSwitchSelected" />
+                <Button x:Name="UpButton" Content="Load earlier" ToolTip="Alt+Up arrow" Margin="0,0,8,8" Click="OnUp" />
+                <Button x:Name="DownButton" Content="Load later" ToolTip="Alt+Down arrow" Margin="0,0,8,8" Click="OnDown" />
+                <Button Content="Open folder" Margin="0,0,8,8" Click="OnOpenModFolder" />
+                <Button x:Name="ExportButton" Content="Create package…" ToolTip="Save the mod as a .smile file to share" Margin="0,0,8,8" Click="OnExport" />
+                <Button x:Name="ResetButton" Content="Reset settings" Margin="0,0,8,8" Click="OnReset" />
+                <Button x:Name="DeleteButton" Content="Remove…" Style="{StaticResource Destructive}" Margin="0,0,8,8" Click="OnDelete" />
               </WrapPanel>
               <ScrollViewer x:Name="ShotsScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,14,0,0" Focusable="False">
                 <StackPanel x:Name="Shots" Orientation="Horizontal" />
@@ -114,47 +114,47 @@
             </StackPanel>
           </StackPanel>
 
-          <!-- Nessuna mod -->
+          <!-- No mods -->
           <StackPanel x:Name="EmptyPanel" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="32">
-            <ui:Face Width="120" Height="120" Fill="{StaticResource Giallo}" HorizontalAlignment="Left" />
-            <TextBlock Text="Porta qui la prima mod" Style="{StaticResource H1}" Margin="0,20,0,6" />
-            <TextBlock Text="Trascina un file .smile in questa finestra, oppure sceglilo dal disco." Style="{StaticResource Testo}" />
-            <Button Content="Importa una mod…" Style="{StaticResource Principale}" HorizontalAlignment="Left" Margin="0,18,0,0" Click="OnImport" />
+            <ui:Face Width="120" Height="120" Fill="{StaticResource Yellow}" HorizontalAlignment="Left" />
+            <TextBlock Text="Add your first mod" Style="{StaticResource H1}" Margin="0,20,0,6" />
+            <TextBlock Text="Drag a .smile file into this window, or choose one from your computer." Style="{StaticResource Body}" />
+            <Button Content="Import a mod…" Style="{StaticResource Primary}" HorizontalAlignment="Left" Margin="0,18,0,0" Click="OnImport" />
           </StackPanel>
 
-          <!-- Smile nel gioco -->
+          <!-- Smile in the game -->
           <StackPanel x:Name="EnginePanel" Visibility="Collapsed" Margin="32,32,32,32">
-            <ui:Face x:Name="BigFace" Width="96" Height="96" Fill="{StaticResource Giallo}" HorizontalAlignment="Left" />
+            <ui:Face x:Name="BigFace" Width="96" Height="96" Fill="{StaticResource Yellow}" HorizontalAlignment="Left" />
             <TextBlock x:Name="EngineTitle" Style="{StaticResource H1}" Margin="0,18,0,6" />
-            <TextBlock x:Name="EngineText" Style="{StaticResource Testo}" />
+            <TextBlock x:Name="EngineText" Style="{StaticResource Body}" />
             <WrapPanel Margin="0,18,0,0">
-              <Button x:Name="InstallButton" Style="{StaticResource Principale}" Margin="0,0,8,8" Click="OnInstall" />
+              <Button x:Name="InstallButton" Style="{StaticResource Primary}" Margin="0,0,8,8" Click="OnInstall" />
               <Button x:Name="PauseButton" Margin="0,0,8,8" Click="OnPause" />
-              <Button x:Name="UninstallButton" Content="Rimuovi Smile…" Style="{StaticResource Toglie}" Margin="0,0,8,8" Click="OnUninstall" />
+              <Button x:Name="UninstallButton" Content="Remove Smile…" Style="{StaticResource Destructive}" Margin="0,0,8,8" Click="OnUninstall" />
             </WrapPanel>
 
-            <TextBlock Text="Cartella del gioco" Style="{StaticResource H2}" Margin="0,26,0,4" />
-            <TextBlock x:Name="GamePath" Style="{StaticResource Testo}" />
+            <TextBlock Text="Game folder" Style="{StaticResource H2}" Margin="0,26,0,4" />
+            <TextBlock x:Name="GamePath" Style="{StaticResource Body}" />
             <WrapPanel Margin="0,10,0,0">
-              <Button Content="Scegli un'altra cartella…" Margin="0,0,8,8" Click="OnChooseGame" />
-              <Button x:Name="OpenGameButton" Content="Apri cartella" Margin="0,0,8,8" Click="OnOpenGame" />
-              <Button x:Name="LogButton" Content="Apri il registro" ToolTip="Cosa è successo nell'ultima partita: utile quando una mod non funziona" Margin="0,0,8,8" Click="OnOpenLog" />
-              <Button x:Name="VerifyButton" Content="Verifica i file con Steam" ToolTip="Steam controlla i file originali del gioco e riscarica quelli rovinati" Margin="0,0,8,8" Click="OnVerify" />
+              <Button Content="Choose another folder…" Margin="0,0,8,8" Click="OnChooseGame" />
+              <Button x:Name="OpenGameButton" Content="Open folder" Margin="0,0,8,8" Click="OnOpenGame" />
+              <Button x:Name="LogButton" Content="Open the log" ToolTip="What happened the last time the game ran: useful when a mod doesn't work" Margin="0,0,8,8" Click="OnOpenLog" />
+              <Button x:Name="VerifyButton" Content="Verify files with Steam" ToolTip="Steam checks the game's original files and downloads damaged ones again" Margin="0,0,8,8" Click="OnVerify" />
             </WrapPanel>
 
-            <TextBlock Text="File .smile" Style="{StaticResource H2}" Margin="0,20,0,8" />
-            <CheckBox x:Name="Association" VerticalContentAlignment="Center" FontSize="14.5" Checked="OnAssociation" Unchecked="OnAssociation" Content="Apri le mod con SmileModManager quando faccio doppio clic" />
-            <TextBlock Style="{StaticResource Nota}" Margin="0,28,0,0"><Run x:Name="About" /> <Hyperlink Click="OnLicenses" Foreground="{StaticResource Alga}">Licenze dei componenti</Hyperlink></TextBlock>
+            <TextBlock Text=".smile files" Style="{StaticResource H2}" Margin="0,20,0,8" />
+            <CheckBox x:Name="Association" VerticalContentAlignment="Center" FontSize="14.5" Checked="OnAssociation" Unchecked="OnAssociation" Content="Open mods with SmileModManager when I double-click them" />
+            <TextBlock Style="{StaticResource Note}" Margin="0,28,0,0"><Run x:Name="About" /> <Hyperlink Click="OnLicenses" Foreground="{StaticResource Seaweed}">Component licenses</Hyperlink></TextBlock>
           </StackPanel>
         </Grid>
       </ScrollViewer>
     </DockPanel>
 
-    <!-- Trascinamento di un file sopra la finestra -->
-    <Border x:Name="DropHint" Grid.ColumnSpan="2" Background="{StaticResource Giallo}" Visibility="Collapsed" IsHitTestVisible="False">
+    <!-- A file being dragged over the window -->
+    <Border x:Name="DropHint" Grid.ColumnSpan="2" Background="{StaticResource Yellow}" Visibility="Collapsed" IsHitTestVisible="False">
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
         <ui:Face Width="140" Height="140" />
-        <TextBlock Text="Lascia qui per importare" Style="{StaticResource H1}" Margin="0,24,0,0" />
+        <TextBlock Text="Drop here to import" Style="{StaticResource H1}" Margin="0,24,0,0" />
       </StackPanel>
     </Border>
   </Grid>

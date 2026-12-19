@@ -9,11 +9,11 @@ using UnityEngine.SceneManagement;
 
 namespace Smile
 {
-    /// <summary>Punto di ingresso: BepInEx carica questa classe, che avvia il gestore delle mod.</summary>
+    /// <summary>Entry point: BepInEx loads this class, which starts the mod manager.</summary>
     [BepInPlugin("boomerangfu.smile", "Smile", Version)]
     public sealed class Plugin : BaseUnityPlugin
     {
-        /// <summary>Versione di Smile, confrontata con <c>minSmileVersion</c> in mod.json.</summary>
+        /// <summary>Smile version, compared with <c>minSmileVersion</c> in mod.json.</summary>
         public const string Version = BuildInfo.Version;
 
         internal static ModLogger Log { get; private set; }
@@ -25,7 +25,7 @@ namespace Smile
             GameHooks.Install(Log);
             SceneManager.sceneLoaded += (scene, mode) => AssetSwap.MarkAllDirty();
 
-            // Il gioco distrugge gli oggetti sconosciuti cambiando scena: il motore delle mod vive su un oggetto nascosto.
+            // The game destroys objects it doesn't know when the scene changes: the mod engine lives on a hidden one.
             var driver = new GameObject("Smile") { hideFlags = HideFlags.HideAndDontSave };
             DontDestroyOnLoad(driver);
             driver.AddComponent<Driver>();
@@ -33,7 +33,7 @@ namespace Smile
             ModManager.Initialize(Path.Combine(Paths.GameRootPath, "Mods"), Log);
         }
 
-        /// <summary>Esegue codice di Smile senza far arrivare eccezioni al gioco.</summary>
+        /// <summary>Runs Smile code without letting exceptions reach the game.</summary>
         internal static void Guard(string where, Action action)
         {
             try { action(); }
@@ -44,14 +44,14 @@ namespace Smile
         {
             private void Update()
             {
-                Guard("eventi", GameHooks.Update);
+                Guard("events", GameHooks.Update);
                 ModManager.Update();
-                Guard("power-up", PowerupSystem.Update);
-                Guard("modalità", GameModeSystem.Update);
+                Guard("power-ups", PowerupSystem.Update);
+                Guard("game modes", GameModeSystem.Update);
                 Guard("audio", AudioSystem.Update);
-                Guard("grafica", AssetSwap.Flush);
-                Guard("messaggi", Toasts.Update);
-                Guard("strumenti", DevTools.Update);
+                Guard("graphics", AssetSwap.Flush);
+                Guard("messages", Toasts.Update);
+                Guard("tools", DevTools.Update);
             }
 
             private void LateUpdate() => ModManager.LateUpdate();
@@ -60,8 +60,8 @@ namespace Smile
     }
 
     /// <summary>
-    /// Gli errori nelle patch e nelle coroutine delle mod arrivano a Unity senza passare da Smile:
-    /// dalla traccia si risale alla mod responsabile, così vale anche per loro il limite di errori.
+    /// Errors in mod patches and coroutines reach Unity without going through Smile:
+    /// the trace tells which mod is responsible, so the error limit applies to them too.
     /// </summary>
     internal static class ErrorWatcher
     {
@@ -76,7 +76,7 @@ namespace Smile
                 foreach (var mod in ModManager.Active)
                 {
                     if (mod.Assembly == null || !Mentions(mod, stack)) continue;
-                    mod.ReportError("patch o coroutine", new Exception(message + "\n" + stack));
+                    mod.ReportError("patch or coroutine", new Exception(message + "\n" + stack));
                     break;
                 }
             }

@@ -11,8 +11,8 @@ using UnityEngine;
 namespace Smile.Dev
 {
     /// <summary>
-    /// Strumenti per chi sviluppa mod. Si accendono mettendo un file vuoto <c>dev.txt</c> nella cartella Mods:
-    /// F9 ricarica le mod modificate, F10 esporta in <c>Mods/_export</c> nomi e file della grafica caricata.
+    /// Tools for mod developers. Turn them on by placing an empty <c>dev.txt</c> file in the Mods folder:
+    /// F9 reloads changed mods, F10 exports the names and files of the loaded graphics to <c>Mods/_export</c>.
     /// </summary>
     public static class DevTools
     {
@@ -35,7 +35,7 @@ namespace Smile.Dev
             if (!Game.IsReady || !Enabled) return;
             if (seen.Count == 0) RememberTimes();
             if (Input.GetKeyDown(KeyCode.F9)) ReloadChanged();
-            if (Input.GetKeyDown(KeyCode.F10)) UI.Toasts.Show("Esportati in Mods/_export: " + ExportAll(), 5f);
+            if (Input.GetKeyDown(KeyCode.F10)) UI.Toasts.Show("Exported to Mods/_export: " + ExportAll(), 5f);
         }
 
         private static DateTime StampOf(ModContainer mod) => mod.Manifest.Assembly == null
@@ -44,29 +44,29 @@ namespace Smile.Dev
 
         private static void RememberTimes() { foreach (var m in ModManager.All) seen[m] = StampOf(m); }
 
-        /// <summary>Ricarica le mod il cui file è cambiato dall'ultimo controllo.</summary>
+        /// <summary>Reloads the mods whose files changed since the last check.</summary>
         public static int ReloadChanged()
         {
             ModManager.Refresh();
             var changed = ModManager.All.Where(m => !seen.TryGetValue(m, out var t) || t != StampOf(m)).ToList();
             foreach (var mod in changed) ModManager.Reload(mod);
             RememberTimes();
-            UI.Toasts.Show(changed.Count == 0 ? "Nessuna mod modificata" : "Ricaricate: " + string.Join(", ", changed.Select(m => m.Manifest.Name)), 3f);
+            UI.Toasts.Show(changed.Count == 0 ? "No mods changed" : "Reloaded: " + string.Join(", ", changed.Select(m => m.Manifest.Name)), 3f);
             return changed.Count;
         }
 
-        /// <summary>Scrive elenchi e file di tutto ciò che il gioco ha in memoria in questo momento.</summary>
+        /// <summary>Writes lists and files of everything the game has in memory right now.</summary>
         public static string ExportAll()
         {
             Directory.CreateDirectory(ExportFolder);
             int textures = ExportTextures(), models = ExportModels();
-            File.WriteAllLines(Path.Combine(ExportFolder, "suoni.txt"), SoundNames());
-            File.WriteAllLines(Path.Combine(ExportFolder, "testi.txt"), LocalizationManager.GetTermsList().OrderBy(t => t)
+            File.WriteAllLines(Path.Combine(ExportFolder, "sounds.txt"), SoundNames());
+            File.WriteAllLines(Path.Combine(ExportFolder, "texts.txt"), LocalizationManager.GetTermsList().OrderBy(t => t)
                 .Select(t => t + "\t" + LocalizationManager.GetTranslation(t)));
             File.WriteAllText(Path.Combine(ExportFolder, "menu.txt"), Hierarchy(Game.Menus.GetMenu(UIMenuBase.MenuType.Main).transform.parent));
             if (Game.CurrentLevel != null)
-                File.WriteAllText(Path.Combine(ExportFolder, "mappa " + Safe(Game.CurrentLevel.name) + ".txt"), Hierarchy(Game.CurrentLevel.transform));
-            return textures + " texture, " + models + " modelli";
+                File.WriteAllText(Path.Combine(ExportFolder, "map " + Safe(Game.CurrentLevel.name) + ".txt"), Hierarchy(Game.CurrentLevel.transform));
+            return textures + " textures, " + models + " models";
         }
 
         public static int ExportTextures()
@@ -99,7 +99,7 @@ namespace Smile.Dev
             return n;
         }
 
-        /// <summary>Percorsi di tutti i suoni e le musiche del gioco.</summary>
+        /// <summary>Paths of all the game's sounds and music.</summary>
         public static List<string> SoundNames()
         {
             var names = new List<string>();
@@ -113,13 +113,13 @@ namespace Smile.Dev
             return names;
         }
 
-        /// <summary>Albero degli oggetti con i loro componenti.</summary>
+        /// <summary>Tree of objects with their components.</summary>
         public static string Hierarchy(Transform root)
         {
             var text = new StringBuilder();
             void Walk(Transform t, int depth)
             {
-                text.Append(' ', depth * 2).Append(t.gameObject.activeSelf ? "" : "(spento) ").Append(t.name);
+                text.Append(' ', depth * 2).Append(t.gameObject.activeSelf ? "" : "(inactive)").Append(t.name);
                 foreach (var c in t.GetComponents<Component>()) if (c != null && !(c is Transform)) text.Append(" [").Append(c.GetType().Name).Append(']');
                 text.Append('\n');
                 foreach (Transform child in t) Walk(child, depth + 1);

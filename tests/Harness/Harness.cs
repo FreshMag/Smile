@@ -12,10 +12,10 @@ using UnityEngine;
 namespace FuHarness
 {
     /// <summary>
-    /// Solo per i collaudi, mai distribuito. Attivo soltanto se SMILE_HARNESS indica una cartella:
-    /// lì finiscono i salvataggi di prova e da lì vengono letti gli script da eseguire nel gioco.
-    /// Protocollo: "run.txt" contiene il percorso di una DLL; il metodo statico Script.Run(string) può
-    /// restituire una stringa o un IEnumerator. L'esito va in "result.txt".
+    /// For testing only, never distributed. Active only if SMILE_HARNESS names a folder:
+    /// test saves go there, and the scripts to run in the game are read from there.
+    /// Protocol: "run.txt" holds the path of a DLL; the static method Script.Run(string) may
+    /// return a string or an IEnumerator. The outcome goes to "result.txt".
     /// </summary>
     [BepInPlugin("smile.harness", "FuHarness", "1.0.0")]
     public sealed class Harness : BaseUnityPlugin
@@ -40,7 +40,7 @@ namespace FuHarness
             DontDestroyOnLoad(go);
             go.AddComponent<Runner>();
             Application.runInBackground = true;
-            Logger.LogInfo("Collaudo attivo, salvataggi in " + Dir);
+            Logger.LogInfo("Testing, saves in " + Dir);
         }
 
         private static bool SandboxPath(string filename, ref string __result) { __result = Path.Combine(Dir, filename); return false; }
@@ -74,7 +74,7 @@ namespace FuHarness
                 var method = asm.GetTypes().First(t => t.Name == "Script").GetMethod("Run", BindingFlags.Static | BindingFlags.Public);
                 result = method.Invoke(null, new object[] { arg });
             }
-            catch (Exception e) { Harness.Out.AppendLine("ECCEZIONE: " + e); }
+            catch (Exception e) { Harness.Out.AppendLine("EXCEPTION: " + e); }
             if (result is IEnumerator it)
             {
                 var stack = new Stack<IEnumerator>();
@@ -87,7 +87,7 @@ namespace FuHarness
                         if (!stack.Peek().MoveNext()) { stack.Pop(); continue; }
                         current = stack.Peek().Current;
                     }
-                    catch (Exception e) { Harness.Out.AppendLine("ECCEZIONE: " + e); break; }
+                    catch (Exception e) { Harness.Out.AppendLine("EXCEPTION: " + e); break; }
                     if (current is IEnumerator inner && !(current is CustomYieldInstruction)) { stack.Push(inner); continue; }
                     yield return current;
                 }

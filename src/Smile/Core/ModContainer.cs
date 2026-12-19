@@ -4,20 +4,20 @@ using UnityEngine;
 
 namespace Smile
 {
-    /// <summary>Stato di una mod nella sessione corrente.</summary>
+    /// <summary>State of a mod in the current session.</summary>
     public enum ModStatus
     {
-        /// <summary>Disattivata dall'utente.</summary>
+        /// <summary>Turned off by the user.</summary>
         Disabled,
-        /// <summary>Caricata e funzionante.</summary>
+        /// <summary>Loaded and working.</summary>
         Active,
-        /// <summary>Abilitata ma non avviabile (dipendenza mancante, conflitto...).</summary>
+        /// <summary>Enabled but unable to start (missing dependency, conflict...).</summary>
         Blocked,
-        /// <summary>Fermata per un errore.</summary>
+        /// <summary>Stopped because of an error.</summary>
         Error,
     }
 
-    /// <summary>Una mod installata.</summary>
+    /// <summary>An installed mod.</summary>
     public sealed class ModContainer
     {
         private const int MaxErrors = 5;
@@ -25,17 +25,17 @@ namespace Smile
 
         public ModManifest Manifest { get; internal set; }
         public string Folder { get; internal set; }
-        /// <summary>Scelta dell'utente: la mod deve essere attiva?</summary>
+        /// <summary>The user's choice: should the mod be on?</summary>
         public bool Enabled { get; internal set; }
         public ModStatus Status { get; internal set; }
-        /// <summary>Motivo leggibile di <see cref="ModStatus.Blocked"/> o <see cref="ModStatus.Error"/>.</summary>
+        /// <summary>Readable reason for <see cref="ModStatus.Blocked"/> or <see cref="ModStatus.Error"/>.</summary>
         public string StatusDetail { get; internal set; } = "";
-        /// <summary>Istanza della mod, se è già stata caricata almeno una volta.</summary>
+        /// <summary>The mod's instance, if it has been loaded at least once.</summary>
         public ModBase Instance { get; internal set; }
 
         internal ModContext Context;
         internal Assembly Assembly;
-        /// <summary>Nomi delle classi della mod, per riconoscerla nelle tracce degli errori.</summary>
+        /// <summary>Names of the mod's classes, used to recognize it in error traces.</summary>
         internal string[] TypeNames = new string[0];
         internal bool Loaded;
         internal bool QuarantineRequested;
@@ -43,13 +43,13 @@ namespace Smile
         private float errorWindowStart;
 
         /// <summary>
-        /// Registra un errore della mod. Al quinto errore in 10 secondi la mod viene fermata:
-        /// un errore isolato non deve togliere la mod, uno ripetuto non deve rovinare la partita.
+        /// Records an error in the mod. On the fifth error within 10 seconds the mod is stopped:
+        /// a single error must not take the mod away, a repeated one must not ruin the match.
         /// </summary>
         internal void ReportError(string where, Exception e)
         {
             if (e is TargetInvocationException && e.InnerException != null) e = e.InnerException;
-            Context?.Log.Exception("errore in " + where, e);
+            Context?.Log.Exception("error in " + where, e);
             StatusDetail = where + ": " + e.Message.Split('\n')[0].Trim();
             float now = Time.realtimeSinceStartup;
             if (now - errorWindowStart > ErrorWindow) { errorWindowStart = now; errorCount = 0; }

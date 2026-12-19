@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Sprint
 {
-    /// <summary>Tenendo premuto il tasto, il personaggio corre.</summary>
+    /// <summary>The character runs while the key is held.</summary>
     public sealed class SprintMod : ModBase
     {
         private static SprintMod mod;
@@ -26,14 +26,14 @@ namespace Sprint
         protected override void OnEnable() =>
             Patches.Postfix(typeof(Player), "GetMoveSpeed", nameof(AfterGetMoveSpeed));
 
-        /// <summary>Il gioco chiede la velocità del giocatore a ogni passo della fisica: qui la si aumenta mentre corre.</summary>
+        /// <summary>The game asks for the player's speed at every physics step: here it is raised while running.</summary>
         private static void AfterGetMoveSpeed(Player __instance, ref float __result)
         {
             if (mod.IsRunning(__instance)) __result *= mod.speed;
         }
 
         private bool IsRunning(Player player) =>
-            // Mirare e richiamare il boomerang rallentano apposta: correre non deve annullarlo.
+            // Aiming and recalling the boomerang slow you down on purpose: running must not cancel that.
             !player.IsAiming && player.retrieveCharge <= 0f && run.IsHeld(player);
 
         protected override void OnUpdate()
@@ -47,7 +47,7 @@ namespace Sprint
             }
         }
 
-        /// <summary>Riusa la scia del power-up della velocità, già colorata come il personaggio.</summary>
+        /// <summary>Reuses the speed power-up's trail, already colored like the character.</summary>
         private void ShowTrail(Player player, bool visible)
         {
             if (!trails.TryGetValue(player, out var effect) || effect == null)

@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using SmileModManager.Core;
 
-/// <summary>Prove del programma su una finta cartella del gioco: nessun file vero viene toccato.</summary>
+/// <summary>Tests of the program on a fake game folder: no real file is touched.</summary>
 internal static class Program
 {
     private static int ok, failed;
@@ -15,7 +15,7 @@ internal static class Program
 
     private static void Check(string name, bool condition, string detail = "")
     {
-        if (condition) ok++; else { failed++; Console.WriteLine("FALLITO  " + name + "  " + detail); }
+        if (condition) ok++; else { failed++; Console.WriteLine("FAILED  " + name + "  " + detail); }
     }
 
     private static string Fails(Action action)
@@ -35,11 +35,11 @@ internal static class Program
     {
         string g = Path.Combine(root, name);
         foreach (var f in new[] { GameFolder.Exe, "UnityPlayer.dll", "UnityCrashHandler64.exe", @"MonoBleedingEdge\a.dll", @"Boomerang Fu_Data\Managed\Assembly-CSharp.dll" })
-            Put(Path.Combine(g, f), "originale " + f);
+            Put(Path.Combine(g, f), "original " + f);
         return new GameFolder(g);
     }
 
-    /// <summary>Elenco di tutti i file con la loro impronta.</summary>
+    /// <summary>Lists every file with its hash.</summary>
     private static string Snapshot(string folder)
     {
         using (var sha = SHA256.Create())
@@ -61,119 +61,119 @@ internal static class Program
 
     private static int Main()
     {
-        root = Path.Combine(Path.GetTempPath(), "smile-prove-" + Guid.NewGuid().ToString("N"));
+        root = Path.Combine(Path.GetTempPath(), "smile-tests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
-        try { EngineTests(); PackageTests(); LibraryTests(); SteamTests(); }
+        try { EngineTests(); PackageTests(); LibraryTests(); SteamTests(); UpgradeTests(); }
         finally { Directory.Delete(root, true); }
-        Console.WriteLine(ok + " riusciti, " + failed + " falliti");
+        Console.WriteLine(ok + " passed, " + failed + " failed");
         return failed == 0 ? 0 : 1;
     }
 
     private static void EngineTests()
     {
-        var game = FakeGame("gioco");
-        string clean = Snapshot(game.Root), saved = Path.Combine(root, "conservate");
+        var game = FakeGame("game");
+        string clean = Snapshot(game.Root), saved = Path.Combine(root, "kept");
         var engine = new Engine(game, saved);
-        Check("gioco riconosciuto", GameFolder.IsValid(game.Root));
-        Check("cartella qualsiasi rifiutata", !GameFolder.IsValid(root) && !GameFolder.IsValid(null) && !GameFolder.IsValid("a|b"));
-        Check("all'inizio non installato", engine.State == EngineState.NotInstalled);
+        Check("game recognized", GameFolder.IsValid(game.Root));
+        Check("any other folder rejected", !GameFolder.IsValid(root) && !GameFolder.IsValid(null) && !GameFolder.IsValid("a|b"));
+        Check("not installed at first", engine.State == EngineState.NotInstalled);
 
         engine.Install();
-        Check("installato", engine.State == EngineState.Installed, engine.State.ToString());
-        Check("versione", engine.InstalledVersion == Engine.BundledVersion);
-        Check("avvio presente", File.Exists(Path.Combine(game.Root, "winhttp.dll")) && File.Exists(Path.Combine(game.Root, @"BepInEx\core\BepInEx.dll")));
+        Check("installed", engine.State == EngineState.Installed, engine.State.ToString());
+        Check("version", engine.InstalledVersion == Engine.BundledVersion);
+        Check("loader present", File.Exists(Path.Combine(game.Root, "winhttp.dll")) && File.Exists(Path.Combine(game.Root, @"BepInEx\core\BepInEx.dll")));
 
         engine.SetPaused(true);
-        Check("in pausa", engine.State == EngineState.Paused && !File.Exists(Path.Combine(game.Root, "winhttp.dll")));
+        Check("paused", engine.State == EngineState.Paused && !File.Exists(Path.Combine(game.Root, "winhttp.dll")));
         engine.SetPaused(false);
-        Check("ripreso", engine.State == EngineState.Installed);
+        Check("resumed", engine.State == EngineState.Installed);
 
         File.Delete(Path.Combine(game.Root, @"BepInEx\core\0Harmony.dll"));
-        Check("danno visto", engine.State == EngineState.Damaged);
+        Check("damage noticed", engine.State == EngineState.Damaged);
         engine.Install();
-        Check("riparato", engine.State == EngineState.Installed);
+        Check("repaired", engine.State == EngineState.Installed);
 
-        // File creati dal gioco in funzione e mod con impostazioni.
+        // Files created by the running game, and a mod with settings.
         Put(Path.Combine(game.Root, @"BepInEx\LogOutput.log"));
         Put(Path.Combine(game.Root, @"BepInEx\cache\c.dat"));
         File.SetAttributes(Put(Path.Combine(game.Root, @"BepInEx\config\BepInEx.cfg")), FileAttributes.ReadOnly);
-        Put(Path.Combine(game.Mods, @"prova\mod.json"), Json("a.prova"));
-        Put(Path.Combine(game.Mods, @"prova\config.json"), "mie");
+        Put(Path.Combine(game.Mods, @"trial\mod.json"), Json("a.trial"));
+        Put(Path.Combine(game.Mods, @"trial\config.json"), "mine");
         Put(Path.Combine(game.Mods, "mods.json"), "{\"mods\":[]}");
         var report = engine.Uninstall(true, false);
-        Check("gioco identico all'originale", Snapshot(game.Root) == clean);
-        Check("rapporto pulito", report.IsClean && report.KeptMods == saved);
-        Check("mod conservate", File.ReadAllText(Path.Combine(saved, @"prova\config.json")) == "mie");
+        Check("game identical to the original", Snapshot(game.Root) == clean);
+        Check("clean report", report.IsClean && report.KeptMods == saved);
+        Check("mods kept", File.ReadAllText(Path.Combine(saved, @"trial\config.json")) == "mine");
 
         engine.Install();
-        Check("mod rimesse", File.Exists(Path.Combine(game.Mods, @"prova\config.json")) && !Directory.Exists(saved));
+        Check("mods put back", File.Exists(Path.Combine(game.Mods, @"trial\config.json")) && !Directory.Exists(saved));
 
-        // Plugin di altri: restano, insieme a BepInEx.
-        Put(Path.Combine(game.Root, @"BepInEx\plugins\Altro.dll"));
+        // Other people's plugins: they stay, together with BepInEx.
+        Put(Path.Combine(game.Root, @"BepInEx\plugins\Other.dll"));
         report = engine.Uninstall(true, false);
-        Check("altri plugin rispettati", File.Exists(Path.Combine(game.Root, @"BepInEx\plugins\Altro.dll")) && File.Exists(Path.Combine(game.Root, "winhttp.dll")));
-        Check("avanzi segnalati", report.Leftovers.Contains("BepInEx") && !report.IsClean);
-        Check("Smile tolto", engine.State == EngineState.NotInstalled && report.KeptPlugins.SequenceEqual(new[] { "Altro.dll" }));
-        Check("resti ancora rimovibili", engine.HasTraces);
-        File.Delete(Path.Combine(game.Root, @"BepInEx\plugins\Altro.dll"));
+        Check("other plugins left alone", File.Exists(Path.Combine(game.Root, @"BepInEx\plugins\Other.dll")) && File.Exists(Path.Combine(game.Root, "winhttp.dll")));
+        Check("leftovers reported", report.Leftovers.Contains("BepInEx") && !report.IsClean);
+        Check("Smile removed", engine.State == EngineState.NotInstalled && report.KeptPlugins.SequenceEqual(new[] { "Other.dll" }));
+        Check("leftovers still removable", engine.HasTraces);
+        File.Delete(Path.Combine(game.Root, @"BepInEx\plugins\Other.dll"));
         engine.Uninstall(true, false);
-        Check("resti tolti", Snapshot(game.Root) == clean && !engine.HasTraces);
+        Check("leftovers removed", Snapshot(game.Root) == clean && !engine.HasTraces);
 
-        // File dell'utente nella cartella del gioco: mai cancellati, ma segnalati.
-        var other = FakeGame("gioco2");
-        Put(Path.Combine(other.Root, "changelog.txt"), "note mie");
-        var second = new Engine(other, Path.Combine(root, "conservate2"));
+        // The user's own files in the game folder: never deleted, but reported.
+        var other = FakeGame("game2");
+        Put(Path.Combine(other.Root, "changelog.txt"), "my notes");
+        var second = new Engine(other, Path.Combine(root, "kept2"));
         second.Install();
         report = second.Uninstall(false, false);
-        Check("file estraneo intatto", File.ReadAllText(Path.Combine(other.Root, "changelog.txt")) == "note mie" && report.Leftovers.SequenceEqual(new[] { "changelog.txt" }));
+        Check("unrelated file untouched", File.ReadAllText(Path.Combine(other.Root, "changelog.txt")) == "my notes" && report.Leftovers.SequenceEqual(new[] { "changelog.txt" }));
 
-        // Vecchio nome del motore.
-        var old = FakeGame("gioco3");
+        // The engine's old name.
+        var old = FakeGame("game3");
         Put(Path.Combine(old.Root, @"BepInEx\core\BepInEx.dll"));
         Put(Path.Combine(old.Root, @"BepInEx\plugins\FuModLoader\FuModLoader.dll"));
-        var third = new Engine(old, Path.Combine(root, "conservate3"));
-        Check("vecchio motore da aggiornare", third.State == EngineState.Outdated);
+        var third = new Engine(old, Path.Combine(root, "kept3"));
+        Check("old engine to be updated", third.State == EngineState.Outdated);
         third.Install();
-        Check("vecchio motore sostituito", third.State == EngineState.Installed && !Directory.Exists(Path.Combine(old.Root, @"BepInEx\plugins\FuModLoader")));
+        Check("old engine replaced", third.State == EngineState.Installed && !Directory.Exists(Path.Combine(old.Root, @"BepInEx\plugins\FuModLoader")));
 
-        var foreign = FakeGame("gioco4");
-        Put(Path.Combine(foreign.Root, "winhttp.dll"), "altro programma");
-        Check("winhttp altrui non sovrascritto", Fails(() => new Engine(foreign, saved).Install()) != null
-            && File.ReadAllText(Path.Combine(foreign.Root, "winhttp.dll")) == "altro programma");
+        var foreign = FakeGame("game4");
+        Put(Path.Combine(foreign.Root, "winhttp.dll"), "another program");
+        Check("someone else's winhttp not overwritten", Fails(() => new Engine(foreign, saved).Install()) != null
+            && File.ReadAllText(Path.Combine(foreign.Root, "winhttp.dll")) == "another program");
         new Engine(foreign, saved).Uninstall(true, false);
-        Check("winhttp altrui non rimosso", File.Exists(Path.Combine(foreign.Root, "winhttp.dll")));
+        Check("someone else's winhttp not removed", File.Exists(Path.Combine(foreign.Root, "winhttp.dll")));
     }
 
     private static void PackageTests()
     {
-        string good = Zip("buona.smile", ("mod.json", Json("a.buona", "1.2.0", ",\"tags\":[\"prova\"],\"website\":\"https://example.com\"")), ("preview.png", "img"),
-            ("README.md", "# Ciao"), ("screenshots/1.png", "img"), ("assets/replace/textures/a.png", "img"), ("assets/suono.wav", "w"), ("assets/lang/it.json", "{}"), ("config.json", "altrui"));
+        string good = Zip("good.smile", ("mod.json", Json("a.good", "1.2.0", ",\"tags\":[\"trial\"],\"website\":\"https://example.com\"")), ("preview.png", "img"),
+            ("README.md", "# Hello"), ("screenshots/1.png", "img"), ("assets/replace/textures/a.png", "img"), ("assets/sound.wav", "w"), ("assets/lang/en.json", "{}"), ("config.json", "theirs"));
         using (var p = SmilePackage.Open(good))
         {
-            Check("informazioni lette", p.Info.Manifest.Version == "1.2.0" && p.Info.Manifest.Tags.Single() == "prova" && p.Info.Readme == "# Ciao");
-            Check("immagini trovate", p.Info.Preview == "preview.png" && p.Info.Screenshots.Count == 1 && p.Info.Artwork.Count == 1);
-            Check("contenuto descritto", string.Join(", ", p.Info.Contents) == "1 immagine, 1 suono, 1 lingua", string.Join(", ", p.Info.Contents));
-            string target = Path.Combine(root, "estratta");
+            Check("information read", p.Info.Manifest.Version == "1.2.0" && p.Info.Manifest.Tags.Single() == "trial" && p.Info.Readme == "# Hello");
+            Check("images found", p.Info.Preview == "preview.png" && p.Info.Screenshots.Count == 1 && p.Info.Artwork.Count == 1);
+            Check("contents described", string.Join(", ", p.Info.Contents) == "1 image, 1 sound, 1 language", string.Join(", ", p.Info.Contents));
+            string target = Path.Combine(root, "extracted");
             p.ExtractTo(target);
-            Check("estrazione", File.Exists(Path.Combine(target, @"assets\replace\textures\a.png")) && !File.Exists(Path.Combine(target, "config.json")));
-            string again = Path.Combine(root, "rifatta.smile");
+            Check("extraction", File.Exists(Path.Combine(target, @"assets\replace\textures\a.png")) && !File.Exists(Path.Combine(target, "config.json")));
+            string again = Path.Combine(root, "remade.smile");
             SmilePackage.Create(target, again);
-            using (var q = SmilePackage.Open(again)) Check("andata e ritorno", q.Sizes.Keys.OrderBy(k => k).SequenceEqual(p.Sizes.Keys.Where(k => k != "config.json").OrderBy(k => k)));
+            using (var q = SmilePackage.Open(again)) Check("round trip", q.Sizes.Keys.OrderBy(k => k).SequenceEqual(p.Sizes.Keys.Where(k => k != "config.json").OrderBy(k => k)));
         }
-        using (var p = SmilePackage.Open(Zip("cartella.zip", ("Mia/mod.json", Json("a.mia")), ("Mia/assets/x.png", "i"))))
-            Check("zip con una cartella", p.Sizes.ContainsKey("assets/x.png"));
+        using (var p = SmilePackage.Open(Zip("folder.zip", ("Mine/mod.json", Json("a.mine")), ("Mine/assets/x.png", "i"))))
+            Check("zip with a single folder", p.Sizes.ContainsKey("assets/x.png"));
 
-        foreach (var bad in new[] { "../fuori.txt", "a/../../fuori.txt", "/assoluto.txt", "C:/fuori.txt", "a\\..\\..\\fuori.txt", "assets/nul.txt", "assets/punto.", "flusso.txt:nascosto" })
-            Check("percorso rifiutato " + bad, Fails(() => SmilePackage.Open(Zip("cattiva.smile", ("mod.json", Json("a.cattiva")), (bad, "x"))).Dispose()) != null);
-        Check("senza mod.json", Fails(() => SmilePackage.Open(Zip("vuota.smile", ("a.txt", "x")))).Contains("mod.json"));
-        Check("due mod", Fails(() => SmilePackage.Open(Zip("due.smile", ("a/mod.json", Json("a.a")), ("b/mod.json", Json("b.b"))))).Contains("più mod"));
-        Check("doppione", Fails(() => SmilePackage.Open(Zip("doppia.smile", ("mod.json", Json("a.a")), ("A.txt", "1"), ("a.txt", "2")))).Contains("due volte"));
-        Check("dll mancante", Fails(() => SmilePackage.Open(Zip("dll.smile", ("mod.json", Json("a.a", "1.0", ",\"assembly\":\"No.dll\""))))).Contains("No.dll"));
-        Check("formato futuro", Fails(() => SmilePackage.Open(Zip("futura.smile", ("mod.json", Json("a.a", "1.0", ",\"format\":9"))))).Contains("aggiorna Smile"));
-        Check("non è uno zip", Fails(() => SmilePackage.Open(Put(Path.Combine(root, "finta.smile"), "ciao"))) != null);
+        foreach (var bad in new[] { "../outside.txt", "a/../../outside.txt", "/absolute.txt", "C:/outside.txt", "a\\..\\..\\outside.txt", "assets/nul.txt", "assets/dot.", "stream.txt:hidden" })
+            Check("path rejected " + bad, Fails(() => SmilePackage.Open(Zip("bad.smile", ("mod.json", Json("a.bad")), (bad, "x"))).Dispose()) != null);
+        Check("no mod.json", Fails(() => SmilePackage.Open(Zip("empty.smile", ("a.txt", "x")))).Contains("mod.json"));
+        Check("two mods", Fails(() => SmilePackage.Open(Zip("two.smile", ("a/mod.json", Json("a.a")), ("b/mod.json", Json("b.b"))))).Contains("several mods"));
+        Check("duplicate", Fails(() => SmilePackage.Open(Zip("double.smile", ("mod.json", Json("a.a")), ("A.txt", "1"), ("a.txt", "2")))).Contains("twice"));
+        Check("missing dll", Fails(() => SmilePackage.Open(Zip("dll.smile", ("mod.json", Json("a.a", "1.0", ",\"assembly\":\"No.dll\""))))).Contains("No.dll"));
+        Check("future format", Fails(() => SmilePackage.Open(Zip("future.smile", ("mod.json", Json("a.a", "1.0", ",\"format\":9"))))).Contains("update Smile"));
+        Check("not a zip", Fails(() => SmilePackage.Open(Put(Path.Combine(root, "fake.smile"), "hello"))) != null);
 
-        // Dimensione dichiarata falsa: si riscrive la lunghezza nell'indice dello zip.
-        string lying = Zip("bugiarda.smile", ("mod.json", Json("a.bugiarda")), ("assets/grande.txt", new string('a', 50000)));
+        // False declared size: the length in the zip's index is rewritten.
+        string lying = Zip("lying.smile", ("mod.json", Json("a.lying")), ("assets/large.txt", new string('a', 50000)));
         var bytes = File.ReadAllBytes(lying);
         for (int i = 0; i + 46 < bytes.Length; i++)
             if (bytes[i] == 0x50 && bytes[i + 1] == 0x4b && bytes[i + 2] == 1 && bytes[i + 3] == 2 && Encoding.ASCII.GetString(bytes, i + 46, 6) == "assets")
@@ -182,56 +182,79 @@ internal static class Program
         using (var p = SmilePackage.Open(lying))
         {
             bool caught = false;
-            try { caught = p.Read("assets/grande.txt").Length <= 10; } catch (InvalidDataException) { caught = true; }
-            Check("dimensione falsa", caught);
+            try { caught = p.Read("assets/large.txt").Length <= 10; } catch (InvalidDataException) { caught = true; }
+            Check("false size", caught);
         }
     }
 
     private static void LibraryTests()
     {
-        var game = FakeGame("libreria");
+        var game = FakeGame("library");
         new Engine(game, Path.Combine(root, "c")).Install();
         var lib = new ModLibrary(game, Engine.BundledVersion);
         InstalledMod Import(string file, params (string, string)[] files) { using (var p = SmilePackage.Open(Zip(file, files))) return lib.Import(p); }
 
-        Import("1.smile", ("mod.json", Json("a.uno")), ("vecchio.txt", "1"));
-        Import("2.smile", ("mod.json", Json("a.due", "1.0", ",\"dependencies\":[\"a.uno>=1.0\"]")));
+        Import("1.smile", ("mod.json", Json("a.one")), ("old.txt", "1"));
+        Import("2.smile", ("mod.json", Json("a.two", "1.0", ",\"dependencies\":[\"a.one>=1.0\"]")));
         Import("3.smile", ("mod.json", Json("con")));
-        Check("tre mod in ordine", string.Join(",", lib.Mods.Select(m => m.Id)) == "a.uno,a.due,con", string.Join(",", lib.Mods.Select(m => m.Id)));
-        Check("nome riservato evitato", Path.GetFileName(lib.Find("con").Folder) != "con");
+        Check("three mods in order", string.Join(",", lib.Mods.Select(m => m.Id)) == "a.one,a.two,con", string.Join(",", lib.Mods.Select(m => m.Id)));
+        Check("reserved name avoided", Path.GetFileName(lib.Find("con").Folder) != "con");
 
-        lib.SetEnabled(lib.Find("a.uno"), false);
-        Check("dipendenza spenta", lib.Find("a.due").State == ModState.Blocked && lib.Find("a.due").Problem.Length > 0);
-        Check("chi dipende", lib.Dependents(lib.Find("a.uno")).Single().Id == "a.due");
-        lib.SetEnabled(lib.Find("a.uno"), true);
-        Check("dipendenza riaccesa", lib.Find("a.due").State == ModState.On);
+        lib.SetEnabled(lib.Find("a.one"), false);
+        Check("dependency turned off", lib.Find("a.two").State == ModState.Blocked && lib.Find("a.two").Problem.Length > 0);
+        Check("dependents", lib.Dependents(lib.Find("a.one")).Single().Id == "a.two");
+        lib.SetEnabled(lib.Find("a.one"), true);
+        Check("dependency turned back on", lib.Find("a.two").State == ModState.On);
 
         lib.Move(lib.Find("con"), 0);
         lib.SetEnabled(lib.Find("con"), false);
-        Put(Path.Combine(lib.Find("con").Folder, "config.json"), "mie");
-        var updated = Import("3b.smile", ("mod.json", Json("con", "2.0")), ("config.json", "altrui"));
-        Check("aggiornamento conserva tutto", updated.Info.Manifest.Version == "2.0" && lib.Mods[0].Id == "con" && !updated.Enabled
-            && File.ReadAllText(Path.Combine(updated.Folder, "config.json")) == "mie");
-        Import("1b.smile", ("mod.json", Json("a.uno", "1.1")));
-        Check("file vecchi tolti", !File.Exists(Path.Combine(lib.Find("a.uno").Folder, "vecchio.txt")));
-        Check("nessun residuo", !Directory.Exists(Path.Combine(game.Mods, ".importazione")));
+        Put(Path.Combine(lib.Find("con").Folder, "config.json"), "mine");
+        var updated = Import("3b.smile", ("mod.json", Json("con", "2.0")), ("config.json", "theirs"));
+        Check("update keeps everything", updated.Info.Manifest.Version == "2.0" && lib.Mods[0].Id == "con" && !updated.Enabled
+            && File.ReadAllText(Path.Combine(updated.Folder, "config.json")) == "mine");
+        Import("1b.smile", ("mod.json", Json("a.one", "1.1")));
+        Check("old files removed", !File.Exists(Path.Combine(lib.Find("a.one").Folder, "old.txt")));
+        Check("nothing left behind", !Directory.Exists(Path.Combine(game.Mods, ".importing")));
 
-        Put(Path.Combine(game.Mods, @"rotta\mod.json"), "{ non json");
-        Put(Path.Combine(game.Mods, @"zcopia\mod.json"), Json("a.uno"));
-        Put(Path.Combine(game.Mods, @"senzadll\mod.json"), Json("a.senzadll", "1.0", ",\"assembly\":\"X.dll\""));
+        Put(Path.Combine(game.Mods, @"broken\mod.json"), "{ not json");
+        Put(Path.Combine(game.Mods, @"zcopy\mod.json"), Json("a.one"));
+        Put(Path.Combine(game.Mods, @"nodll\mod.json"), Json("a.nodll", "1.0", ",\"assembly\":\"X.dll\""));
         var fresh = new ModLibrary(game, Engine.BundledVersion);
         fresh.Reload();
-        Check("stato riletto", fresh.Mods[0].Id == "con" && !fresh.Mods[0].Enabled);
-        Check("mod rotte elencate", fresh.Mods.Count(m => m.State == ModState.Broken) == 3, string.Join(" | ", fresh.Mods.Select(m => m.Name + ":" + m.State)));
+        Check("state read again", fresh.Mods[0].Id == "con" && !fresh.Mods[0].Enabled);
+        Check("broken mods listed", fresh.Mods.Count(m => m.State == ModState.Broken) == 3, string.Join(" | ", fresh.Mods.Select(m => m.Name + ":" + m.State)));
         fresh.ResetSettings(fresh.Find("con"));
-        Check("impostazioni azzerate", !fresh.Find("con").HasSettings);
-        Check("versione motore", new Func<bool>(() => { var l = new ModLibrary(game, Engine.BundledVersion);
-            Put(Path.Combine(game.Mods, @"nuovissima\mod.json"), Json("a.nuovissima", "1.0", ",\"minSmileVersion\":\"99.0\"")); l.Reload(); return l.Find("a.nuovissima").State == ModState.Blocked; })());
+        Check("settings reset", !fresh.Find("con").HasSettings);
+        Check("engine version", new Func<bool>(() => { var l = new ModLibrary(game, Engine.BundledVersion);
+            Put(Path.Combine(game.Mods, @"brandnew\mod.json"), Json("a.brandnew", "1.0", ",\"minSmileVersion\":\"99.0\"")); l.Reload(); return l.Find("a.brandnew").State == ModState.Blocked; })());
+    }
+
+    /// <summary>Names written to disk by version 1.1.0 are still understood.</summary>
+    private static void UpgradeTests()
+    {
+        var game = FakeGame("upgrade");
+        var engine = new Engine(game, Path.Combine(root, "kept5"));
+        engine.Install();
+        string on = Path.Combine(game.Root, "winhttp.dll"), off = on + ".spento";
+        File.Move(on, off);
+        Check("old pause recognized", engine.State == EngineState.Paused);
+        engine.SetPaused(false);
+        Check("old pause resumed", engine.State == EngineState.Installed && !File.Exists(off));
+        File.Move(on, off);
+        engine.Install();
+        Check("old pause file removed by installing", engine.State == EngineState.Installed && !File.Exists(off));
+
+        Settings.Folder = Path.Combine(root, "data");
+        Put(Path.Combine(Settings.Folder, "preferenze.json"), "{\"gioco\":\"D:\\\\Games\\\\Fu\"}");
+        Put(Path.Combine(Settings.Folder, @"Mod conservate\trial\mod.json"));
+        Check("old settings read", Settings.Load().GamePath == @"D:\Games\Fu" && Settings.Load().GamePath == @"D:\Games\Fu");
+        Check("old settings converted", Directory.GetFileSystemEntries(Settings.Folder).Select(Path.GetFileName).OrderBy(n => n).SequenceEqual(new[] { "Saved mods", "settings.json" }));
+        Check("old kept mods found", File.Exists(Path.Combine(Settings.SavedMods, @"trial\mod.json")));
     }
 
     private static void SteamTests()
     {
-        var found = GameFolder.Libraries("\"libraryfolders\"{\"0\"{\"path\"\t\t\"C:\\\\Program Files (x86)\\\\Steam\"}\"1\"{\"path\" \"D:\\\\Giochi\"}}").ToList();
-        Check("librerie di Steam", found.SequenceEqual(new[] { @"C:\Program Files (x86)\Steam", @"D:\Giochi" }), string.Join("|", found));
+        var found = GameFolder.Libraries("\"libraryfolders\"{\"0\"{\"path\"\t\t\"C:\\\\Program Files (x86)\\\\Steam\"}\"1\"{\"path\" \"D:\\\\Games\"}}").ToList();
+        Check("Steam libraries", found.SequenceEqual(new[] { @"C:\Program Files (x86)\Steam", @"D:\Games" }), string.Join("|", found));
     }
 }

@@ -9,22 +9,22 @@ using Object = UnityEngine.Object;
 namespace Smile.API
 {
     /// <summary>
-    /// File della mod (cartella <c>assets/</c>) e sostituzione della grafica del gioco.
-    /// I percorsi sono sempre relativi ad <c>assets/</c>. Gli oggetti caricati vengono liberati alla disattivazione.
+    /// The mod's files (<c>assets/</c> folder) and replacement of the game's graphics.
+    /// Paths are always relative to <c>assets/</c>. Loaded objects are released when the mod is turned off.
     /// </summary>
     public sealed class ModAssets
     {
         private readonly ModContext context;
         internal ModAssets(ModContext context) { this.context = context; }
 
-        /// <summary>Percorso completo di un file della mod. Errore chiaro se manca.</summary>
+        /// <summary>Full path of one of the mod's files. Fails with a clear error if it is missing.</summary>
         public string PathOf(string file)
         {
             string root = Path.GetFullPath(Path.Combine(context.Folder, "assets"));
             string path = Path.GetFullPath(Path.Combine(root, file));
             if (!path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                throw new ArgumentException("Il percorso esce dalla cartella assets: " + file);
-            if (!File.Exists(path)) throw new FileNotFoundException("File mancante nella mod: assets/" + file);
+                throw new ArgumentException("The path leaves the assets folder: " + file);
+            if (!File.Exists(path)) throw new FileNotFoundException("File missing from the mod:assets/" + file);
             return path;
         }
 
@@ -33,60 +33,60 @@ namespace Smile.API
         public string LoadText(string file) => File.ReadAllText(PathOf(file));
         public T LoadJson<T>(string file) => JsonConvert.DeserializeObject<T>(LoadText(file));
 
-        /// <summary>Immagine PNG o JPG.</summary>
+        /// <summary>PNG or JPG image.</summary>
         public Texture2D LoadTexture(string file)
         {
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = Path.GetFileNameWithoutExtension(file) };
             if (!texture.LoadImage(File.ReadAllBytes(PathOf(file)), false))
             {
                 Object.Destroy(texture);
-                throw new InvalidDataException("Immagine non leggibile: " + file);
+                throw new InvalidDataException("Unreadable image: " + file);
             }
             texture.wrapMode = TextureWrapMode.Clamp;
             return Own(texture);
         }
 
-        /// <summary>Immagine pronta per l'interfaccia e per le icone dei power-up.</summary>
+        /// <summary>Image ready for the interface and for power-up icons.</summary>
         public Sprite LoadSprite(string file, float pixelsPerUnit = 100f)
         {
             var t = LoadTexture(file);
             return Own(Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), pixelsPerUnit));
         }
 
-        /// <summary>Modello OBJ (esportabile da Blender).</summary>
+        /// <summary>OBJ model (can be exported from Blender).</summary>
         public Mesh LoadMesh(string file) => Own(ObjMesh.Read(PathOf(file)));
 
         /// <summary>
-        /// AssetBundle creato con Unity 2022.3 per Windows: prefab, animazioni, shader, scene.
+        /// AssetBundle made with Unity 2022.3 for Windows: prefabs, animations, shaders, scenes.
         /// </summary>
         public AssetBundle LoadBundle(string file)
         {
             var bundle = AssetBundle.LoadFromFile(PathOf(file));
-            if (bundle == null) throw new InvalidDataException("AssetBundle non compatibile: " + file);
+            if (bundle == null) throw new InvalidDataException("Incompatible AssetBundle: " + file);
             context.OnUndo(() => bundle.Unload(false));
             return bundle;
         }
 
-        /// <summary>Affida un oggetto creato dalla mod a Smile, che lo distruggerà alla disattivazione.</summary>
+        /// <summary>Hands an object created by the mod over to Smile, which destroys it when the mod is turned off.</summary>
         public T Own<T>(T thing) where T : Object
         {
             context.OnUndo(() => { if (thing != null) Object.Destroy(thing); });
             return thing;
         }
 
-        // ---- Sostituzioni ----
+        // ---- Replacements ----
 
         /// <summary>
-        /// Sostituisce ovunque una texture del gioco (personaggi, oggetti, interfaccia).
-        /// Stesso effetto senza codice: <c>assets/replace/textures/&lt;nome&gt;.png</c>.
+        /// Replaces a game texture everywhere (characters, objects, interface).
+        /// Same effect without code: <c>assets/replace/textures/&lt;name&gt;.png</c>.
         /// </summary>
-        /// <param name="gameTexture">Nome della texture nel gioco, es. <c>Eggplant_DIFF</c>.</param>
+        /// <param name="gameTexture">Name of the texture in the game, e.g. <c>Eggplant_DIFF</c>.</param>
         public void ReplaceTexture(string gameTexture, string file) => Replace(AssetSwap.Textures, gameTexture, PathOf(file));
 
         /// <summary>
-        /// Sostituisce ovunque un modello del gioco con un OBJ. Le parti animate dei personaggi ereditano le ossa
-        /// dal punto più vicino del modello originale.
-        /// Stesso effetto senza codice: <c>assets/replace/models/&lt;nome&gt;.obj</c>.
+        /// Replaces a game model everywhere with an OBJ. Animated character parts inherit their bones
+        /// from the closest point of the original model.
+        /// Same effect without code: <c>assets/replace/models/&lt;name&gt;.obj</c>.
         /// </summary>
         public void ReplaceMesh(string gameMesh, string file) => Replace(AssetSwap.Meshes, gameMesh, PathOf(file));
 
@@ -118,8 +118,8 @@ namespace Smile.API
     }
 
     /// <summary>
-    /// Sostituzione sul posto di texture e modelli: cambia il contenuto dell'oggetto già usato dal gioco, così vale per
-    /// tutti i materiali, i prefab e le copie future. L'originale viene conservato per poterlo ripristinare.
+    /// In-place replacement of textures and models: it changes the contents of the object the game already uses, so it applies
+    /// to every material, prefab and future copy. The original is kept so that it can be restored.
     /// </summary>
     internal abstract class AssetSwap
     {
@@ -149,10 +149,10 @@ namespace Smile.API
             dirty = true;
         }
 
-        /// <summary>Le mappe portano nuovi oggetti: vanno ricontrollate a ogni caricamento.</summary>
+        /// <summary>Maps bring in new objects: they must be checked again on every load.</summary>
         public static void MarkAllDirty() { Textures.dirty = Meshes.dirty = true; }
 
-        /// <summary>Applica le modifiche in sospeso, una volta sola per frame anche se le mod sono tante.</summary>
+        /// <summary>Applies pending changes, only once per frame however many mods there are.</summary>
         public static void Flush() { Textures.Apply(); Meshes.Apply(); }
 
         private void Apply()
@@ -172,7 +172,7 @@ namespace Smile.API
             foreach (var target in FindAll())
             {
                 if (target == null || !requests.TryGetValue(target.name, out var list)) continue;
-                // L'ultima mod nell'ordine di caricamento vince.
+                // The last mod in the load order wins.
                 var winner = list[list.Count - 1];
                 bool known = changed.TryGetValue(target.GetInstanceID(), out var entry);
                 if (known && entry.File == winner.File) continue;
@@ -189,8 +189,8 @@ namespace Smile.API
 
         private static void Guarded(ModContext owner, string name, Action action)
         {
-            if (owner != null) owner.Run("sostituzione di " + name, action);
-            else Plugin.Guard("ripristino di " + name, action);
+            if (owner != null) owner.Run("replacement of " + name, action);
+            else Plugin.Guard("restoring " + name, action);
         }
 
         protected abstract IEnumerable<Object> FindAll();
@@ -202,12 +202,12 @@ namespace Smile.API
         {
             protected override IEnumerable<Object> FindAll() => Resources.FindObjectsOfTypeAll<Texture2D>();
             protected override object Backup(Object target) => TextureTools.ToPng((Texture2D)target);
-            protected override void Restore(Object target, object original) => Load((Texture2D)target, (byte[])original, "copia originale");
+            protected override void Restore(Object target, object original) => Load((Texture2D)target, (byte[])original, "original copy");
             protected override void Write(Object target, string file) => Load((Texture2D)target, File.ReadAllBytes(file), Path.GetFileName(file));
 
             private static void Load(Texture2D target, byte[] image, string source)
             {
-                if (!target.LoadImage(image, false)) throw new InvalidDataException("Immagine non leggibile: " + source);
+                if (!target.LoadImage(image, false)) throw new InvalidDataException("Unreadable image: " + source);
             }
         }
 
@@ -218,9 +218,9 @@ namespace Smile.API
             protected override object Backup(Object target)
             {
                 var mesh = (Mesh)target;
-                if (!mesh.isReadable) throw new InvalidOperationException("Il gioco non permette di leggere questo modello");
+                if (!mesh.isReadable) throw new InvalidOperationException("The game doesn't allow this model to be read");
                 var copy = Object.Instantiate(mesh);
-                copy.name = mesh.name + " (originale)";
+                copy.name = mesh.name + " (original)";
                 copy.hideFlags = HideFlags.HideAndDontSave;
                 return copy;
             }
@@ -231,7 +231,7 @@ namespace Smile.API
             {
                 var mesh = (Mesh)target;
                 var replacement = ObjMesh.Read(file);
-                // Il gioco assegna un materiale per parte: le parti in più non si vedrebbero.
+                // The game assigns one material per part: extra parts wouldn't be visible.
                 if (replacement.subMeshCount > mesh.subMeshCount)
                 {
                     var all = Enumerable.Range(0, replacement.subMeshCount).SelectMany(i => replacement.GetTriangles(i)).ToArray();
@@ -280,10 +280,10 @@ namespace Smile.API
         }
     }
 
-    /// <summary>Operazioni sulle texture, anche su quelle che il gioco tiene solo nella scheda video.</summary>
+    /// <summary>Operations on textures, including the ones the game only keeps on the graphics card.</summary>
     public static class TextureTools
     {
-        /// <summary>Copia leggibile e modificabile di una texture qualsiasi.</summary>
+        /// <summary>Readable and editable copy of any texture.</summary>
         public static Texture2D ReadableCopy(Texture source)
         {
             var target = RenderTexture.GetTemporary(source.width, source.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);

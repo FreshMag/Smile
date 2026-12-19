@@ -1,121 +1,123 @@
-# Contribuire a Smile
+# Contributing to Smile
 
-## Che cosa serve
+Code, comments, documentation and commit messages are in English.
 
-- Windows 10 o 11
+## What you need
+
+- Windows 10 or 11
 - [.NET SDK 11](https://dotnet.microsoft.com/download)
-- Boomerang Fu, per provare nel gioco. Per compilare non è necessario
+- Boomerang Fu, to test in the game. You don't need it to build
 
 ```powershell
 git clone https://github.com/FreshMag/Smile
 cd Smile
-.\smile prepara
-.\smile prova
+.\smile setup
+.\smile test
 ```
 
-`prepara` scarica in `.tools` la versione ufficiale di BepInEx e ne controlla l'impronta. `prova` compila tutto ed esegue le prove automatiche, senza toccare il gioco.
+`setup` downloads the official version of BepInEx into `.tools` and checks its hash. `test` builds everything and runs the automated tests, without touching the game.
 
-Se il gioco non è in `C:\Program Files (x86)\Steam\steamapps\common\Boomerang Fu`, imposta la variabile d'ambiente `BOOMERANGFU_DIR` oppure crea `local.props` accanto a questo file:
+If the game isn't in `C:\Program Files (x86)\Steam\steamapps\common\Boomerang Fu`, set the `BOOMERANGFU_DIR` environment variable or create `local.props` next to this file:
 
 ```xml
-<Project><PropertyGroup><GameDir>D:\Giochi\Boomerang Fu</GameDir></PropertyGroup></Project>
+<Project><PropertyGroup><GameDir>D:\Games\Boomerang Fu</GameDir></PropertyGroup></Project>
 ```
 
-## Comandi
+## Commands
 
-`.\smile` senza argomenti li elenca tutti. I più usati:
+`.\smile` without arguments lists them all. The most common ones:
 
-| Comando | Che cosa fa |
+| Command | What it does |
 |---|---|
-| `.\smile installa` | Compila Smile e tutte le mod e le mette nel gioco |
-| `.\smile compila` | Compila Smile e lo mette nel gioco |
-| `.\smile compila Sprint` | Compila una mod e la mette nel gioco |
-| `.\smile pacchetto Sprint` | Crea `dist\Sprint-<versione>.smile` |
-| `.\smile manager` | Crea `dist\SmileModManager.exe` |
-| `.\smile prova` | Compila il manager ed esegue le prove |
-| `.\smile senzamod` / `conmod` | Avvia il gioco senza mod, o di nuovo con le mod |
-| `.\smile registro` | Mostra le ultime righe del registro |
+| `.\smile install` | Builds Smile and all the mods and puts them into the game |
+| `.\smile build` | Builds Smile and puts it into the game |
+| `.\smile build Sprint` | Builds a mod and puts it into the game |
+| `.\smile package Sprint` | Creates `dist\Sprint-<version>.smile` |
+| `.\smile manager` | Creates `dist\SmileModManager.exe` |
+| `.\smile test` | Builds the manager and runs the tests |
+| `.\smile nomods` / `withmods` | Starts the game without mods, or with them again |
+| `.\smile log` | Shows the last lines of the log |
 
-## Cartelle
+## Folders
 
-| Cartella | Contenuto |
+| Folder | Contents |
 |---|---|
-| `src\Smile` | Il motore e la sua API |
-| `manager` | SmileModManager e le sue prove |
-| `mods` | Sorgenti delle mod incluse |
-| `templates\mod` | Base usata da `smile nuova` |
-| `riferimenti` | Nomi e firme del gioco, per compilare dove il gioco non c'è |
-| `tools` | Comandi di `smile`, esportazione da Blender, generatore dei riferimenti |
-| `tests` | Prove dell'ordine di caricamento e collaudo nel gioco |
-| `docs` | Guide |
+| `src\Smile` | The engine and its API |
+| `manager` | SmileModManager and its tests |
+| `mods` | Source of the included mods |
+| `templates\mod` | Starting point used by `smile new` |
+| `references` | Names and signatures from the game, to build where the game isn't installed |
+| `tools` | The `smile` commands, export from Blender, references generator |
+| `tests` | Load order tests and in-game testing |
+| `docs` | Guides |
 
-## Compilare senza il gioco
+## Building without the game
 
-I file del gioco sono protetti da copyright e non possono stare nel repository. GitHub Actions compila quindi con le librerie in `riferimenti`, che contengono solo i nomi e le firme usati da Smile e dalle mod incluse: nessun codice né risorsa del gioco. [ELENCO.txt](riferimenti/ELENCO.txt) riporta tutto ciò che contengono. Il codice prodotto è lo stesso che si ottiene compilando con il gioco.
+The game's files are protected by copyright and can't be in the repository. GitHub Actions therefore builds with the libraries in `references`, which contain only the names and signatures used by Smile and the included mods: none of the game's code or assets. [NAMES.txt](references/NAMES.txt) lists everything they contain. The resulting code is the same you get by building with the game.
 
-Se una modifica usa una parte del gioco, di Unity o di un'altra libreria che prima non serviva, aggiorna la cartella e includila nel commit:
+If a change uses a part of the game, of Unity or of another library that wasn't needed before, update the folder and include it in the commit:
 
 ```powershell
-.\smile riferimenti
+.\smile references
 ```
 
-Serve il gioco. Se te ne dimentichi, la compilazione su GitHub non riesce e indica il nome che manca. Per fare la stessa verifica sul tuo computer:
+This needs the game. If you forget, the build on GitHub fails and reports the missing name. To run the same check on your computer:
 
 ```powershell
-dotnet build src\Smile -c Release -p:SenzaGioco=true
+dotnet build src\Smile -c Release -p:WithoutGame=true
 ```
 
-## Provare nel gioco
+## Testing in the game
 
-`tests\game.ps1` avvia il gioco in finestra, senza audio e con una copia dei salvataggi, così quelli veri non cambiano. Prima va compilato il plugin di collaudo:
+`tests\game.ps1` starts the game in a window, muted and with a copy of the saves, so the real ones don't change. Build the test plugin first:
 
 ```powershell
 dotnet build tests\Harness -c Release
-.\tests\game.ps1 -Dir C:\Temp\collaudo
+.\tests\game.ps1 -Dir C:\Temp\smile-test
 ```
 
-`tests/run.sh` compila uno degli script in `tests/scripts` e lo esegue nel gioco aperto. Si usa da Git Bash:
+`tests/run.sh` builds one of the scripts in `tests/scripts` and runs it in the open game. Use it from Git Bash:
 
 ```bash
-tests/run.sh C:/Temp/collaudo tests/scripts/config1.cs
+tests/run.sh C:/Temp/smile-test tests/scripts/config1.cs
 ```
 
-Alla fine chiudi il gioco e cancella `BepInEx\plugins\FuHarness` dalla sua cartella.
+When you are done, close the game and delete `BepInEx\plugins\FuHarness` from its folder.
 
-## Commit
+## Commits
 
-I messaggi seguono i [Conventional Commits](https://www.conventionalcommits.org/it/v1.0.0/), perché decidono la versione successiva:
+Messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because they decide the next version:
 
-| Messaggio | Esempio | Rilascio |
+| Message | Example | Release |
 |---|---|---|
-| `fix:` | `fix(manager): la mod importata resta selezionata` | 1.1.0 → 1.1.1 |
-| `feat:` | `feat: sotto-menu nelle impostazioni delle mod` | 1.1.0 → 1.2.0 |
-| `feat!:`, o `BREAKING CHANGE:` in fondo al messaggio | `feat!: nuova API dei tasti` | 1.1.0 → 2.0.0 |
-| `docs:`, `test:`, `refactor:`, `chore:`, `ci:` | `docs: correggi la guida` | nessuno |
+| `fix:` | `fix(manager): keep the imported mod selected` | 1.1.0 → 1.1.1 |
+| `feat:` | `feat: sub-menus in mod settings` | 1.1.0 → 1.2.0 |
+| `feat!:`, or `BREAKING CHANGE:` at the end of the message | `feat!: new key API` | 1.1.0 → 2.0.0 |
+| `docs:`, `test:`, `refactor:`, `chore:`, `ci:` | `docs: fix the guide` | none |
 
-`!` serve quando le mod già fatte smettono di funzionare.
+`!` is for changes that stop existing mods from working.
 
-## Rilasci
+## Releases
 
-Ogni modifica che arriva su `main` viene compilata e provata. Se tra i commit c'è qualcosa da rilasciare, [semantic-release](https://semantic-release.gitbook.io) fa tutto da solo:
+Every change that reaches `main` is built and tested. If the commits contain something to release, [semantic-release](https://semantic-release.gitbook.io) does everything by itself:
 
-1. calcola la versione, la scrive in `Version.props` e aggiorna `CHANGELOG.md`;
-2. esegue `.\smile rilascio <versione>`, che compila, prova e crea i file in `dist`;
-3. salva i due file nel repository, crea il tag e pubblica il rilascio con i file allegati.
+1. it works out the version, writes it to `Version.props` and updates `CHANGELOG.md`;
+2. it runs `.\smile release <version>`, which builds, tests and creates the files in `dist`;
+3. it saves the two files to the repository, creates the tag and publishes the release with the files attached.
 
-| File | Contenuto |
+| File | Contents |
 |---|---|
-| `SmileModManager.exe` | Il programma, con Smile e BepInEx all'interno |
-| `Smile-<versione>.zip` | Smile e BepInEx, per l'installazione a mano |
-| `<Mod>-<versione>.smile` | Una per ogni cartella in `mods` |
-| `SHA256SUMS.txt` | Le impronte dei file |
+| `SmileModManager.exe` | The program, with Smile and BepInEx inside |
+| `Smile-<version>.zip` | Smile and BepInEx, to install by hand |
+| `<Mod>-<version>.smile` | One for each folder in `mods` |
+| `SHA256SUMS.txt` | The hashes of the files |
 
-Non cambiare a mano `Version.props`, `CHANGELOG.md` o i tag.
+Don't change `Version.props`, `CHANGELOG.md` or the tags by hand.
 
-**Le mod hanno una versione propria.** Se ne modifichi una, aggiorna `version` nel suo `mod.json` e nel `.csproj`, e `minSmileVersion` se usa qualcosa di nuovo in Smile.
+**Mods have their own version.** If you change one, update `version` in its `mod.json` and in the `.csproj`, and `minSmileVersion` if it uses something new in Smile.
 
-## Che cosa non va nel repository
+## What doesn't belong in the repository
 
-- File del gioco o codice decompilato. `.reference` e `.tools` sono esclusi apposta
-- Salvataggi, registri e file compilati
-- Grafica, suoni o modelli di cui non hai i diritti
+- Game files or decompiled code. `.reference` and `.tools` are excluded on purpose
+- Saves, logs and build output
+- Graphics, sounds or models you don't have the rights to

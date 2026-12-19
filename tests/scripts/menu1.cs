@@ -8,7 +8,7 @@ public static class Script {
     yield return T.Wait(2.5f);
     T.Say("sel " + T.Selected?.name + " nav " + ui.eventSystem.sendNavigationEvents);
     yield return T.Shot("m_main");
-    for (int i = 0; i < 3; i++) { T.Move(MoveDirection.Down); yield return T.Wait(0.2f); T.Say("giu -> " + T.Selected?.name); if (T.Selected.name.StartsWith("MOD_")) break; }
+    for (int i = 0; i < 3; i++) { T.Move(MoveDirection.Down); yield return T.Wait(0.2f); T.Say("down -> " + T.Selected?.name); if (T.Selected.name.StartsWith("MOD_")) break; }
     yield return T.Shot("m_main_sel");
     T.Submit(); yield return T.Wait(1f);
     T.Say("menu " + ui.GetCurrentMenu()?.name + " sel " + T.Selected?.name);
