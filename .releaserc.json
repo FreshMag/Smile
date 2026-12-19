@@ -1,0 +1,39 @@
+{
+  "branches": ["main"],
+  "plugins": [
+    ["@semantic-release/commit-analyzer", { "preset": "conventionalcommits" }],
+    [
+      "@semantic-release/release-notes-generator",
+      {
+        "preset": "conventionalcommits",
+        "presetConfig": {
+          "types": [
+            { "type": "feat", "section": "Novità" },
+            { "type": "fix", "section": "Correzioni" },
+            { "type": "perf", "section": "Prestazioni" },
+            { "type": "revert", "section": "Modifiche annullate" }
+          ]
+        }
+      }
+    ],
+    ["@semantic-release/changelog", { "changelogFile": "CHANGELOG.md", "changelogTitle": "# Novità" }],
+    [
+      "@semantic-release/exec",
+      { "prepareCmd": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/smile.ps1 rilascio ${nextRelease.version}" }
+    ],
+    [
+      "@semantic-release/git",
+      {
+        "assets": ["CHANGELOG.md", "Version.props"],
+        "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
+      }
+    ],
+    [
+      "@semantic-release/github",
+      {
+        "assets": ["dist/*.exe", "dist/*.zip", "dist/*.smile", "dist/SHA256SUMS.txt"],
+        "releaseBodyTemplate": "<%= nextRelease.notes %>\n\n### Quale file scaricare\n\n- **SmileModManager.exe**: il programma che installa Smile e gestisce le mod. Basta questo per cominciare.\n- **`.smile`**: le mod, da trascinare in SmileModManager.\n- **Smile-<%= nextRelease.version %>.zip**: solo per chi installa a mano.\n\n[Istruzioni per l'installazione](https://github.com/FreshMag/Smile#installazione)"
+      }
+    ]
+  ]
+}

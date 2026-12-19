@@ -1,0 +1,16 @@
+{
+  "name": "smile",
+  "private": true,
+  "description": "Strumenti per pubblicare i rilasci di Smile. Non servono per compilare.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "rilascio": "semantic-release"
+  },
+  "devDependencies": {
+    "@semantic-release/changelog": "^8.0.0",
+    "@semantic-release/exec": "^8.0.1",
+    "@semantic-release/git": "^12.0.0",
+    "conventional-changelog-conventionalcommits": "^10.4.1",
+    "semantic-release": "^26.0.3"
+  }
+}
