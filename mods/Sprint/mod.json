@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "pesco.sprint",
+  "name": "Corsa",
+  "version": "1.0.0",
+  "author": "pesco",
+  "description": "Tieni premuto un tasto per correre più veloce.",
+  "assembly": "Sprint.dll",
+  "minSmileVersion": "1.0.0",
+  "tags": [
+    "movimento"
+  ],
+  "gameVersion": "1.4.2"
+}

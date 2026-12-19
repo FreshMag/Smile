@@ -1,0 +1,7 @@
+{
+  "run": "Run",
+  "speed": "Speed",
+  "speed.help": "Compared to normal walking. Stacks with the speed power-up.",
+  "trail": "Trail",
+  "trail.help": "Shows a trail behind running players."
+}
