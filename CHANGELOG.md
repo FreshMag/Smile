@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0](https://github.com/FreshMag/Smile/compare/v1.2.0...v1.3.0) (2026-12-19)
+
+### Features
+
+* Smile updates itself from SmileModManager and from the game ([2b9d70b](https://github.com/FreshMag/Smile/commit/2b9d70b321cff36849e39a05b3cb56da50a6b51a))
+
 ## [1.2.0](https://github.com/FreshMag/Smile/compare/v1.1.0...v1.2.0) (2026-12-19)
 
 ### Features
