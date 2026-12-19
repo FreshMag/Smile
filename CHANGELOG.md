@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.0](https://github.com/FreshMag/Smile/compare/v1.1.0...v1.2.0) (2026-12-19)
+
+### Features
+
+* Smile, SmileModManager and the included mods are in English ([2ff8046](https://github.com/FreshMag/Smile/commit/2ff804692abaa495169a7e7717e8f8d532fa1f0c))
+
 ## [1.1.0](https://github.com/FreshMag/Smile/compare/v1.0.0...v1.1.0) (2026-12-19)
 
 ### Features
