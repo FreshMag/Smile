@@ -19,7 +19,7 @@
     ["@semantic-release/changelog", { "changelogFile": "CHANGELOG.md", "changelogTitle": "# Novità" }],
     [
       "@semantic-release/exec",
-      { "prepareCmd": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/smile.ps1 rilascio ${nextRelease.version}" }
+      { "prepareCmd": ".\\smile.cmd rilascio ${nextRelease.version}" }
     ],
     [
       "@semantic-release/git",
