@@ -12,7 +12,7 @@
     <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="Microsoft.VisualBasic" />
     <Compile Include="$(App)\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
-    <Compile Include="$(SmileDir)\Core\ModManifest.cs;$(SmileDir)\Core\LoadOrder.cs;$(SmileDir)\Core\ModListFile.cs" Link="Engine\%(Filename)%(Extension)" />
+    <Compile Include="$(SmileDir)\Core\ModManifest.cs;$(SmileDir)\Core\LoadOrder.cs;$(SmileDir)\Core\ModListFile.cs;$(SmileDir)\Core\Release.cs;$(SmileDir)\Core\UpdateFiles.cs" Link="Engine\%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(App)\obj\payload.zip" LogicalName="payload.zip" />
   </ItemGroup>
 </Project>

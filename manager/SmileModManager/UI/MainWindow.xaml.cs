@@ -46,26 +46,34 @@ namespace SmileModManager.UI
         private GameFolder game;
         private Engine engine;
         private ModLibrary library;
+        private Smile.Release update;
         private bool running, busy, showEngine, filling, importing;
 
         public MainWindow()
         {
             InitializeComponent();
             List.ItemsSource = rows;
-            About.Text = "SmileModManager " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3) + ", with Smile " + Engine.BundledVersion + ".";
+            About.Text = "SmileModManager " + Version + ", with Smile " + Engine.BundledVersion + ".";
             watch.Tick += (_, __) => WatchGame();
         }
 
         // ---- Startup ----
 
-        internal void Start(string[] packages)
+        private static string Version => Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+        private static string Program => Assembly.GetExecutingAssembly().Location;
+
+        /// <param name="updated">True if the program has just replaced its previous version.</param>
+        internal async void Start(string[] packages, bool updated)
         {
             settings = Settings.Load();
             FileAssociation.Upgrade();
             string path = GameFolder.IsValid(settings.GamePath) ? settings.GamePath : GameFolder.Find();
             UseGame(path);
             watch.Start();
+            if (updated) await FinishUpdate();
             if (packages.Length > 0) ImportFiles(packages);
+            // Without a connection nothing is shown: "Check for updates" says what is wrong.
+            if (!updated) try { await CheckForUpdates(); } catch (SmileException) { }
         }
 
         private void UseGame(string path)
@@ -161,6 +169,7 @@ namespace SmileModManager.UI
             Running.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
             ImportButton.IsEnabled = game != null && !running;
             PlayButton.IsEnabled = game != null && !running;
+            UpdateButton.IsEnabled = !running;
             PlayButton.Content = state == EngineState.Installed || state == EngineState.Outdated ? "Play" : "Play without mods";
             EngineFace.Mood = MoodOf(state);
             EngineLine.Text = game == null ? "Game not found"
@@ -275,7 +284,7 @@ namespace SmileModManager.UI
             bool found = game != null;
             (string title, string text, string install) = !found
                 ? ("Where is Boomerang Fu?", "It isn't among your Steam games. Choose the folder that contains Boomerang Fu.exe.", null)
-                : state == EngineState.Installed ? ("The game is ready for mods", "Smile " + engine.InstalledVersion + " is installed. Look for Mods in the game's main menu.", "Reinstall")
+                : state == EngineState.Installed ? ("The game is ready for mods", "Smile " + engine.InstalledVersion + " is installed. Look for Mods in the game's main menu.", engine.IsNewerThanBundled ? null : "Reinstall")
                 : state == EngineState.Paused ? ("Mods are paused", "The game starts as the original. Smile and the mods stay in place.", null)
                 : state == EngineState.Outdated ? ("Smile can be updated", "This program contains Smile " + Engine.BundledVersion + ". Your mods and their settings stay.", "Update Smile")
                 : state == EngineState.Damaged ? ("Smile is missing some files", "This can happen when an antivirus blocks them. Repairing puts them back and keeps your mods.", "Repair Smile")
@@ -522,6 +531,51 @@ namespace SmileModManager.UI
         {
             await Work(engine.Install);
             Reload(null);
+        }
+
+        // ---- New versions ----
+
+        /// <returns>True if there is a newer version.</returns>
+        private async Task<bool> CheckForUpdates()
+        {
+            var latest = await Updates.Latest();
+            update = latest.IsNewerThan(Version) ? latest : null;
+            UpdateBar.Visibility = update == null ? Visibility.Collapsed : Visibility.Visible;
+            if (update != null) UpdateText.Text = "Version " + update.Version + " is available.";
+            return update != null;
+        }
+
+        private async void OnCheck(object sender, RoutedEventArgs e)
+        {
+            CheckLink.IsEnabled = false;
+            try { if (!await CheckForUpdates()) Dialog.Tell(this, "You have the latest version", "SmileModManager " + Version + " is up to date.", Mood.Happy); }
+            catch (SmileException x) { Dialog.Error(this, "Can't check for updates", x.Message); }
+            finally { CheckLink.IsEnabled = true; }
+        }
+
+        private void OnNews(object sender, RoutedEventArgs e) => Process.Start(update.Page);
+
+        private async void OnUpdate(object sender, RoutedEventArgs e)
+        {
+            string before = UpdateText.Text;
+            bool done = await Work(() =>
+            {
+                byte[] data = Updates.Download(update, p => Dispatcher.BeginInvoke(new Action(() => { if (busy) UpdateText.Text = "Downloading version " + update.Version + ": " + p + "%"; }))).GetAwaiter().GetResult();
+                Updates.Replace(Program, data);
+                Updates.Restart(Program);
+            });
+            if (done) Close();
+            else UpdateText.Text = before;
+        }
+
+        /// <summary>The program is new: the game gets the Smile it contains.</summary>
+        private async Task FinishUpdate()
+        {
+            bool inGame = engine != null && engine.State == EngineState.Outdated;
+            if (inGame && !await Work(engine.Update)) { Reload(null); return; }
+            showEngine = true;
+            Reload(null);
+            Dialog.Tell(this, "Updated to version " + Version, inGame ? "The new Smile is in the game too. Your mods and their settings are in place." : "SmileModManager is up to date.", Mood.Happy);
         }
 
         private async void OnPause(object sender, RoutedEventArgs e)

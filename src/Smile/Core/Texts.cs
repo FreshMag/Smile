@@ -40,10 +40,24 @@ namespace Smile
         public const string ModModes = "Mod modes";
         public const string ModModesHelp = "Rules added by mods";
         public const string Play = "Play";
+        public const string UpdateTitle = "Update Smile";
+        public const string Update = "Update";
+        public const string UpdateHelp = "Your mods and their settings stay in place.";
+        public const string WhatsNew = "What's new";
+        public const string TryAgain = "Try again";
+        public const string CloseGame = "Close the game";
+        public const string Close = "Close";
+        public const string NoConnection = "GitHub can't be reached. Check your connection and try again.";
+        public const string NotAllowed = "Windows doesn't allow writing to the game folder. Update Smile with SmileModManager.";
 
         public static string ModCount(int active, int total) => "Active: " + active + " of " + total;
         public static string Position(int i, int n) => i + " of " + n;
         public static string Version(ModManifest m) => "Version " + m.Version + (string.IsNullOrEmpty(m.Author) ? "" : ", by " + m.Author);
+        public static string UpdateAvailable(string version) => "Smile " + version + " is available";
+        public static string UpdateReady(string version) => "Smile " + version + " is ready";
+        public static string UpdateVersions(string now, string next) => "Smile " + next + " is available. You have version " + now + ".";
+        public static string Downloading(int percent) => "Downloading... " + percent + "%";
+        public static string UpdateDone(string version) => "Smile " + version + " is ready. Close the game and open it again to use it.";
         public static string ModStopped(string name) => name + ": mod stopped after errors";
     }
 }

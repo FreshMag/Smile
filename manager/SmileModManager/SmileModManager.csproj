@@ -24,6 +24,7 @@
     <Compile Include="$(SmileDir)\Core\ModManifest.cs" Link="Engine\ModManifest.cs" />
     <Compile Include="$(SmileDir)\Core\LoadOrder.cs" Link="Engine\LoadOrder.cs" />
     <Compile Include="$(SmileDir)\Core\ModListFile.cs" Link="Engine\ModListFile.cs" />
+    <Compile Include="$(SmileDir)\Core\Release.cs" Link="Engine\Release.cs" />
     <Resource Include="Resources\smile.ico" />
     <EmbeddedResource Include="$(PkgNewtonsoft_Json)\lib\net45\Newtonsoft.Json.dll" LogicalName="Newtonsoft.Json.dll" />
     <EmbeddedResource Include="$(PayloadZip)" LogicalName="payload.zip" />

@@ -22,6 +22,7 @@ namespace Smile
         {
             Log = new ModLogger("Smile");
             Application.logMessageReceived += ErrorWatcher.OnLog;
+            UpdateFiles.Clean(Paths.GameRootPath);
             GameHooks.Install(Log);
             SceneManager.sceneLoaded += (scene, mode) => AssetSwap.MarkAllDirty();
 

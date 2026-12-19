@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using Smile.API;
+using UnityEngine;
 
 namespace Smile.UI
 {
     /// <summary>The main menu's "Mods" item: the list in load order and a page for each mod.</summary>
     internal static class ModsMenu
     {
-        private static ModPage list, details;
+        private static ModPage list, details, update;
         private static ModContainer shown;
         /// <summary>One page for each level of submenus, and the menu each one is showing.</summary>
         private static readonly List<ModPage> levels = new List<ModPage>();
@@ -17,7 +18,13 @@ namespace Smile.UI
         {
             list = ModPage.Create("Smile List", null, BuildList);
             details = ModPage.Create("Smile Details", null, BuildDetails);
-            MenuButtons.AddMain(Texts.Mods, () => { ModManager.Refresh(); list.Open(); });
+            update = ModPage.Create("Smile Update", null, BuildUpdate);
+            MenuButtons.AddMain(Texts.Mods, () => { ModManager.Refresh(); list.Open(); Updater.Check(); });
+            Updater.Changed += () =>
+            {
+                if (list.IsOpen) list.Refresh();
+                if (update.IsOpen) update.Refresh();
+            };
             ModManager.Changed += () =>
             {
                 if (list.IsOpen) list.Refresh();
@@ -32,6 +39,10 @@ namespace Smile.UI
         {
             var mods = ModManager.All;
             page.Header(Texts.Mods);
+            // It is the first item of the page: the mods come after it.
+            int first = Updater.HasNews ? 1 : 0;
+            if (Updater.HasNews)
+                page.Button(Updater.State == UpdateState.Installed ? Texts.UpdateReady(Updater.Latest.Version) : Texts.UpdateAvailable(Updater.Latest.Version), Texts.Open, update.Open);
             if (mods.Count == 0)
             {
                 page.Text(Texts.NoMods);
@@ -47,11 +58,11 @@ namespace Smile.UI
                 page.Help(Problem(mod) ?? about);
             }
             page.Text("Smile " + Plugin.Version);
-            page.SelectLabel = Texts.OnOff;
+            page.SelectLabelFor(i => i < first ? Texts.Open : Texts.OnOff);
             page.ExtraLabel = Texts.Details;
             page.SetExtra(() =>
             {
-                int index = list.SelectedIndex;
+                int index = list.SelectedIndex - first;
                 if (index < 0 || index >= ModManager.All.Count) return;
                 shown = ModManager.All[index];
                 details.Open();
@@ -71,6 +82,31 @@ namespace Smile.UI
 
         private static string Problem(ModContainer mod) =>
             mod.Status == ModStatus.Blocked || mod.Status == ModStatus.Error ? mod.StatusDetail : null;
+
+        private static void BuildUpdate(PageBuilder page)
+        {
+            page.Header(Texts.UpdateTitle);
+            switch (Updater.State)
+            {
+                case UpdateState.Downloading:
+                    page.LiveText(() => Texts.Downloading(Updater.Progress));
+                    return;
+                case UpdateState.Installed:
+                    page.Text(Texts.UpdateDone(Updater.Latest.Version));
+                    page.Button(Texts.CloseGame, Texts.Close, Application.Quit);
+                    return;
+                case UpdateState.Failed:
+                    page.Text(Updater.Problem);
+                    page.Button(Texts.UpdateTitle, Texts.TryAgain, Updater.Install);
+                    return;
+            }
+            page.Text(Texts.UpdateVersions(Plugin.Version, Updater.Latest.Version));
+            page.Button(Texts.UpdateTitle, Texts.Update, Updater.Install, Texts.UpdateHelp);
+            if (Updater.Latest.Changes.Count == 0) return;
+            page.Section(Texts.WhatsNew);
+            // The page only scrolls between buttons: a longer list wouldn't be reachable.
+            foreach (var change in Updater.Latest.Changes.Take(6)) page.Text("- " + change);
+        }
 
         private static void BuildDetails(PageBuilder page)
         {

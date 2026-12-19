@@ -175,6 +175,7 @@ namespace Smile.UI
         }
 
         internal void SetExtra(Action action) => extraAction = action;
+        internal void ShowSelectLabel(string label) => SetPrompt(selectPrompt, label);
 
         private void Update()
         {
@@ -332,6 +333,25 @@ namespace Smile.UI
 
         internal void SetExtra(Action action) => page.SetExtra(action);
 
+        /// <summary>For pages whose rows do different things: what Enter does on the selected one.</summary>
+        internal void SelectLabelFor(Func<int, string> label)
+        {
+            string shown = SelectLabel = label(0);
+            page.Watch(() =>
+            {
+                string now = page.SelectedIndex < 0 ? shown : label(page.SelectedIndex);
+                if (now != shown) page.ShowSelectLabel(shown = now);
+                return false;
+            });
+        }
+
+        /// <summary>Full-width text that changes while the page is open.</summary>
+        internal void LiveText(Func<string> read)
+        {
+            var label = MenuKit.Note(content, read(), true);
+            page.Watch(() => { string now = read(); if (label.text != now) label.text = now; return false; });
+        }
+
         /// <summary>Row for a setting of <see cref="ModConfig"/>.</summary>
         public void Setting(ConfigEntry entry) => Setting(entry, page.Owner);
 
@@ -356,8 +376,7 @@ namespace Smile.UI
                     case ConfigKey key: Key(key.Bind, owner); continue;
                     case ConfigSection _: MenuKit.Section(content, owner.Lang[item.Label]); continue;
                     case ConfigText text:
-                        var label = MenuKit.Note(content, text.Read(owner), true);
-                        page.Watch(() => { string now = text.Read(owner); if (label.text != now) label.text = now; return false; });
+                        LiveText(() => text.Read(owner));
                         continue;
                     case ConfigMenu child:
                         MenuKit.Button(content, owner.Lang[child.Label], Texts.Open, () => open(child));

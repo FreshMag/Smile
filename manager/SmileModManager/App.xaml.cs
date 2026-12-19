@@ -36,6 +36,8 @@ namespace SmileModManager
             string data = Environment.GetEnvironmentVariable("SMILE_DATA");
             if (!string.IsNullOrEmpty(data)) Settings.Folder = Path.GetFullPath(data);
 
+            bool updated = e.Args.Length == 2 && e.Args[0] == Updates.Argument;
+            if (updated) Updates.Finish(Assembly.GetExecutingAssembly().Location, e.Args[1]);
             var packages = e.Args.Where(File.Exists).Select(Path.GetFullPath).ToArray();
             single = new Mutex(true, Channel, out bool first);
             if (!first)
@@ -54,7 +56,7 @@ namespace SmileModManager
             MainWindow = window;
             window.Show();
             Listen(window);
-            window.Start(packages);
+            window.Start(packages, updated);
         }
 
         private static void SendToOpenWindow(string[] packages)

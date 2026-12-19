@@ -84,6 +84,10 @@ tests/run.sh C:/Temp/smile-test tests/scripts/config1.cs
 
 When you are done, close the game and delete `BepInEx\plugins\FuHarness` from its folder.
 
+### Trying an update
+
+Set the `SMILE_RELEASES` environment variable to a folder, and both Smile and SmileModManager use it instead of GitHub. The folder contains the files created by `.\smile release <version>` and a `latest.json` shaped like [GitHub's answer](https://api.github.com/repos/FreshMag/Smile/releases/latest): `tag_name`, `body`, and `name` and `digest` for each of the `assets`.
+
 ## Commits
 
 Messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because they decide the next version:
@@ -111,6 +115,8 @@ Every change that reaches `main` is built and tested. If the commits contain som
 | `Smile-<version>.zip` | Smile and BepInEx, to install by hand |
 | `<Mod>-<version>.smile` | One for each folder in `mods` |
 | `SHA256SUMS.txt` | The hashes of the files |
+
+`SmileModManager.exe` and `Smile-<version>.zip` are also what installed copies download to update themselves: don't rename them, and don't publish releases without them.
 
 Don't change `Version.props`, `CHANGELOG.md` or the tags by hand.
 

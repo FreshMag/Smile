@@ -72,11 +72,16 @@ namespace SmileModManager.Core
             }
         }
 
+        private bool IsPaused => (File.Exists(At(PausedProxy)) || File.Exists(At(OldPausedProxy))) && !File.Exists(At(Proxy));
+
+        /// <summary>The game's menu can update Smile on its own: then this program would only put an older version back.</summary>
+        public bool IsNewerThanBundled => InstalledVersion is string v && new Version(v) > new Version(BundledVersion);
+
         public EngineState State
         {
             get
             {
-                bool paused = (File.Exists(At(PausedProxy)) || File.Exists(At(OldPausedProxy))) && !File.Exists(At(Proxy));
+                bool paused = IsPaused;
                 string version = InstalledVersion;
                 if (version == null)
                     return Directory.Exists(At(@"BepInEx\plugins\FuModLoader")) ? EngineState.Outdated : EngineState.NotInstalled;
@@ -149,6 +154,14 @@ namespace SmileModManager.Core
                 Directory.CreateDirectory(game.Mods);
                 RestoreMods();
             });
+        }
+
+        /// <summary>Like <see cref="Install"/>, but paused mods stay paused.</summary>
+        public void Update()
+        {
+            bool paused = IsPaused;
+            Install();
+            if (paused) SetPaused(true);
         }
 
         private void RestoreMods()

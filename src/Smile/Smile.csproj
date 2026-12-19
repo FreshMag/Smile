@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Resources\*.png" />
+    <Reference Include="System.IO.Compression" />
   </ItemGroup>
 
   <!-- Plugin.Version comes from Version.props. -->

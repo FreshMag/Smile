@@ -63,7 +63,7 @@ internal static class Program
     {
         root = Path.Combine(Path.GetTempPath(), "smile-tests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
-        try { EngineTests(); PackageTests(); LibraryTests(); SteamTests(); UpgradeTests(); }
+        try { EngineTests(); PackageTests(); LibraryTests(); SteamTests(); UpgradeTests(); ReleaseTests(); UpdateTests(); }
         finally { Directory.Delete(root, true); }
         Console.WriteLine(ok + " passed, " + failed + " failed");
         return failed == 0 ? 0 : 1;
@@ -250,6 +250,88 @@ internal static class Program
         Check("old settings read", Settings.Load().GamePath == @"D:\Games\Fu" && Settings.Load().GamePath == @"D:\Games\Fu");
         Check("old settings converted", Directory.GetFileSystemEntries(Settings.Folder).Select(Path.GetFileName).OrderBy(n => n).SequenceEqual(new[] { "Saved mods", "settings.json" }));
         Check("old kept mods found", File.Exists(Path.Combine(Settings.SavedMods, @"trial\mod.json")));
+    }
+
+    private static string ReleaseJson(string version, string digest, string url = "https://github.com/FreshMag/Smile/releases/download/v1.3.0/") =>
+        "{\"tag_name\":\"v" + version + "\",\"body\":\"## [1.3.0](x)\\n\\n### Features\\n\\n* **manager:** updates itself ([abc1234](https://github.com/a/b)), closes [#3](https://github.com/a/3)\\n\\n### Which file to download\\n\\n- **SmileModManager.exe**: the program\","
+        + "\"assets\":[" + string.Join(",", new[] { "SmileModManager.exe", "Smile-" + version + ".zip" }.Select(n =>
+            "{\"name\":\"" + n + "\",\"digest\":\"" + digest + "\",\"browser_download_url\":\"" + url + n + "\"}")) + "]}";
+
+    private static string Refused(Action action)
+    {
+        try { action(); return null; }
+        catch (InvalidDataException e) { return e.Message; }
+    }
+
+    private static string Hash(byte[] data)
+    {
+        using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(data)).Replace("-", "").ToLowerInvariant();
+    }
+
+    /// <summary>What GitHub says about a release.</summary>
+    private static void ReleaseTests()
+    {
+        byte[] file = Encoding.UTF8.GetBytes("program");
+        var r = Smile.Release.Parse(ReleaseJson("1.3.0", "sha256:" + Hash(file)));
+        Check("release version", r.Version == "1.3.0" && r.IsNewerThan("1.2.9") && !r.IsNewerThan("1.3.0") && !r.IsNewerThan("1.10.0"));
+        Check("release files", r.Manager.Name == "SmileModManager.exe" && r.Engine.Url.EndsWith("/Smile-1.3.0.zip"));
+        Check("release changes", r.Changes.SequenceEqual(new[] { "manager: updates itself" }), string.Join("|", r.Changes));
+        Check("right file accepted", Refused(() => Smile.Release.Verify(file, r.Manager)) == null);
+        Check("damaged file refused", Refused(() => Smile.Release.Verify(Encoding.UTF8.GetBytes("Program"), r.Manager)) != null);
+        Check("file without a hash refused", Refused(() => { var _ = Smile.Release.Parse(ReleaseJson("1.3.0", "")).Manager; }) != null);
+        Check("file from elsewhere refused", Refused(() => { var _ = Smile.Release.Parse(ReleaseJson("1.3.0", "sha256:" + Hash(file), "https://example.com/")).Manager; }) != null);
+        Check("wrong answers refused", new[] { "", "[]", "<html>", "{}", "{\"tag_name\":\"latest\"}", "{\"tag_name\":\"v1.0\",\"assets\":3}" }.All(t => Refused(() => Smile.Release.Parse(t)) != null));
+    }
+
+    private static void UpdateTests()
+    {
+        // The program replaces itself.
+        string program = Put(Path.Combine(root, @"app\My Manager.exe"), "one");
+        Updates.Replace(program, Encoding.UTF8.GetBytes("two"));
+        Check("program replaced", File.ReadAllText(program) == "two" && File.ReadAllText(program + ".old") == "one" && !File.Exists(program + ".new"));
+        Updates.Replace(program, Encoding.UTF8.GetBytes("three"));
+        Updates.Finish(program, "0");
+        Check("old program deleted", Directory.GetFiles(Path.GetDirectoryName(program)).Length == 1 && File.ReadAllText(program) == "three");
+        using (new FileStream(program, FileMode.Open, FileAccess.Read, FileShare.Read))
+            Check("program in use elsewhere", Fails(() => Updates.Replace(program, new byte[1])) != null);
+        Check("program untouched after a failure", File.ReadAllText(program) == "three" && Directory.GetFiles(Path.GetDirectoryName(program)).Length == 1);
+
+        // Paused mods stay paused.
+        var game = FakeGame("update");
+        var engine = new Engine(game, Path.Combine(root, "kept6"));
+        engine.Install();
+        engine.SetPaused(true);
+        engine.Update();
+        Check("update keeps the pause", engine.State == EngineState.Paused);
+        engine.SetPaused(false);
+        Check("same version", !engine.IsNewerThanBundled);
+
+        // The game's menu replaces the files it is using.
+        string dll = Path.Combine(game.Root, @"BepInEx\plugins\Smile\Smile.dll"), core = Path.Combine(game.Root, @"BepInEx\core\BepInEx.dll"), extra = Path.Combine(game.Root, @"BepInEx\plugins\Smile\New.dll");
+        string before = Snapshot(game.Root);
+        byte[] Bytes(params (string, string)[] files) => File.ReadAllBytes(Zip("update.zip", files));
+        var good = Bytes(("BepInEx/plugins/Smile/Smile.dll", "new smile"), ("BepInEx/plugins/Smile/New.dll", "added"), ("BepInEx/core/BepInEx.dll", "new core"), ("doorstop_config.ini", "new config"));
+
+        Check("foreign zip refused", Refused(() => Smile.UpdateFiles.Apply(Bytes(("readme.txt", "x")), game.Root)) != null);
+        Check("path outside the game refused", Refused(() => Smile.UpdateFiles.Apply(Bytes(("BepInEx/plugins/Smile/Smile.dll", "x"), ("../out.txt", "x")), game.Root)) != null && !File.Exists(Path.Combine(root, "out.txt")));
+        Smile.UpdateFiles.Clean(game.Root);
+        using (new FileStream(core, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            bool failed = false;
+            try { Smile.UpdateFiles.Apply(good, game.Root); } catch (IOException) { failed = true; }
+            Check("locked file stops the update", failed);
+        }
+        Directory.Delete(Path.Combine(game.Root, @"BepInEx\cache"), true);
+        Check("everything back after a failure", Snapshot(game.Root) == before);
+
+        Smile.UpdateFiles.Apply(good, game.Root);
+        Check("files replaced", File.ReadAllText(dll) == "new smile" && File.ReadAllText(core) == "new core" && File.ReadAllText(extra) == "added" && File.ReadAllText(Path.Combine(game.Root, "doorstop_config.ini")) == "new config");
+        Smile.UpdateFiles.Clean(game.Root);
+        Check("old files deleted", !Directory.Exists(Path.Combine(game.Root, @"BepInEx\cache\Smile update")));
+        Put(Path.Combine(game.Root, @"BepInEx\plugins\Other\Other.dll"));
+        Put(Path.Combine(game.Root, "doorstop_config.ini"), "mine");
+        Smile.UpdateFiles.Apply(good, game.Root);
+        Check("shared configuration kept", File.ReadAllText(Path.Combine(game.Root, "doorstop_config.ini")) == "mine");
     }
 
     private static void SteamTests()

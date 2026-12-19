@@ -82,6 +82,12 @@
       <Border x:Name="Running" DockPanel.Dock="Top" Background="{StaticResource Seaweed}" Padding="32,10" Visibility="Collapsed">
         <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" Text="Boomerang Fu is running: turn mods on and off from its Mods menu for now." />
       </Border>
+      <Border x:Name="UpdateBar" DockPanel.Dock="Top" Background="{StaticResource Smoke}" Padding="32,10" Visibility="Collapsed">
+        <DockPanel>
+          <Button x:Name="UpdateButton" DockPanel.Dock="Right" Content="Update" Style="{StaticResource Primary}" Margin="16,0,0,0" Click="OnUpdate" />
+          <TextBlock Style="{StaticResource Body}" VerticalAlignment="Center"><Run x:Name="UpdateText" /> <Hyperlink x:Name="UpdateNews" Click="OnNews" Foreground="{StaticResource Seaweed}">What's new</Hyperlink></TextBlock>
+        </DockPanel>
+      </Border>
       <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
         <Grid>
           <!-- A mod's page -->
@@ -144,7 +150,7 @@
 
             <TextBlock Text=".smile files" Style="{StaticResource H2}" Margin="0,20,0,8" />
             <CheckBox x:Name="Association" VerticalContentAlignment="Center" FontSize="14.5" Checked="OnAssociation" Unchecked="OnAssociation" Content="Open mods with SmileModManager when I double-click them" />
-            <TextBlock Style="{StaticResource Note}" Margin="0,28,0,0"><Run x:Name="About" /> <Hyperlink Click="OnLicenses" Foreground="{StaticResource Seaweed}">Component licenses</Hyperlink></TextBlock>
+            <TextBlock Style="{StaticResource Note}" Margin="0,28,0,0"><Run x:Name="About" /> <Hyperlink x:Name="CheckLink" Click="OnCheck" Foreground="{StaticResource Seaweed}">Check for updates</Hyperlink>  <Hyperlink Click="OnLicenses" Foreground="{StaticResource Seaweed}">Component licenses</Hyperlink></TextBlock>
           </StackPanel>
         </Grid>
       </ScrollViewer>

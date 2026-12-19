@@ -36,7 +36,14 @@ Get-FileHash .\SmileModManager.exe
 
 ### Updating
 
-Download the new `SmileModManager.exe`, open it and press **Update Smile**. Mods and settings stay in place.
+When there is a new version, Smile tells you. Use whichever is handier:
+
+- **In SmileModManager**, press **Update** in the bar at the top. The program replaces itself, opens again and puts the new Smile into the game.
+- **In the game**, open **Mods** and choose the first item, **Smile … is available**. The new version starts the next time you open the game.
+
+Mods and settings stay in place. Both look for new versions on GitHub when you open them, send nothing about you and install only files whose hash matches the published one.
+
+Version 1.2.0 and earlier can't do this: download the new `SmileModManager.exe` once, open it and press **Update Smile**.
 
 ### Removing
 

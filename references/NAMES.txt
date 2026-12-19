@@ -638,6 +638,8 @@ Newtonsoft.Json.TypeNameHandling
   All
   Auto
 Newtonsoft.Json.Linq.IJEnumerable`1
+Newtonsoft.Json.Linq.JArray
+  .ctor
 Newtonsoft.Json.Linq.JContainer
 Newtonsoft.Json.Linq.JObject
   Item
@@ -645,6 +647,7 @@ Newtonsoft.Json.Linq.JObject
   Parse
   TryGetValue
 Newtonsoft.Json.Linq.JToken
+  Item
   ToString
   FromObject
   ToObject
@@ -911,6 +914,7 @@ UnityEngine.AssetBundle
 UnityEngine.Application
   runInBackground
   logMessageReceived
+  Quit
 UnityEngine.Application/LogCallback
   .ctor
   Invoke
@@ -1529,6 +1533,8 @@ UnityEngine.Random
   Range
 UnityEngine.Resources
   FindObjectsOfTypeAll
+UnityEngine.AsyncOperation
+  completed
 UnityEngine.Behaviour
   enabled
 UnityEngine.Component
@@ -1793,5 +1799,32 @@ UnityEngine.RenderMode
 UnityEngine.Canvas
   renderMode
   sortingOrder
+
+# UnityEngine.UnityWebRequestModule
+UnityEngine.Networking.DownloadHandler
+  data
+  text
+UnityEngine.Networking.UnityWebRequestAsyncOperation
+UnityEngine.Networking.UnityWebRequest
+  error
+  result
+  downloadProgress
+  downloadHandler
+  timeout
+  kHttpVerbGET
+  kHttpVerbHEAD
+  kHttpVerbPOST
+  kHttpVerbPUT
+  kHttpVerbCREATE
+  kHttpVerbDELETE
+  SendWebRequest
+  Get
+UnityEngine.Networking.UnityWebRequest/Result
+  value__
+  InProgress
+  Success
+  ConnectionError
+  ProtocolError
+  DataProcessingError
 
 # UnityEngine
