@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Smile</AssemblyName>
+    <RootNamespace>Smile</RootNamespace>
+    <Version>$(SmileVersion)</Version>
+    <Description>Mod loader e API di modding per Boomerang Fu</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573;CS1712</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\*.png" />
+  </ItemGroup>
+
+  <!-- Plugin.Version viene da Version.props. -->
+  <Target Name="WriteBuildInfo" BeforeTargets="CoreCompile">
+    <PropertyGroup><BuildInfoFile>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)BuildInfo.cs</BuildInfoFile></PropertyGroup>
+    <WriteLinesToFile File="$(BuildInfoFile)" Lines="namespace Smile { internal static class BuildInfo { internal const string Version = &quot;$(SmileVersion)&quot;%3B } }" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup><Compile Include="$(BuildInfoFile)" /></ItemGroup>
+  </Target>
+</Project>

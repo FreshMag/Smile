@@ -1,0 +1,6 @@
+Spiega qui cosa fa la mod: SmileModManager mostra questa pagina prima di importarla.
+
+## Comandi
+
+- Tastiera: …
+- Controller: …

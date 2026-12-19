@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compila un singolo script di collaudo: dotnet build -p:ScriptFile=... -p:ScriptName=... -->
+  <PropertyGroup>
+    <AssemblyName>$(ScriptName)</AssemblyName>
+    <RootNamespace>FuScript</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DebugType>none</DebugType>
+    <IgnoresAccessChecks>true</IgnoresAccessChecks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(ScriptFile)" />
+    <Compile Include="Helpers.cs" />
+    <Compile Include="Match.cs" />
+    <Reference Include="FuHarness" HintPath="..\Harness\bin\Release\FuHarness.dll" Private="false" />
+    <Reference Include="Smile" HintPath="..\..\src\Smile\bin\Release\Smile.dll" Private="false" Condition="Exists('..\..\src\Smile\bin\Release\Smile.dll')" Publicize="true" />
+  </ItemGroup>
+</Project>

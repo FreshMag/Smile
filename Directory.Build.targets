@@ -1,0 +1,31 @@
+<Project>
+  <!-- Loader: copiato in BepInEx\plugins\Smile -->
+  <Target Name="DeployLoader" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'Smile' And '$(Deploy)' == 'true'">
+    <ItemGroup>
+      <LoaderFiles Include="$(OutDir)Smile.dll;$(OutDir)Smile.pdb;$(OutDir)Smile.xml" />
+    </ItemGroup>
+    <Copy SourceFiles="@(LoaderFiles)" DestinationFolder="$(GameDir)\BepInEx\plugins\Smile" />
+  </Target>
+
+  <!-- Mod: un progetto e' una mod se accanto al .csproj c'e' mod.json. Copiata in <gioco>\Mods\<NomeProgetto> -->
+  <PropertyGroup>
+    <IsSmileMod Condition="Exists('$(MSBuildProjectDirectory)\mod.json')">true</IsSmileMod>
+    <ModDeployDir Condition="'$(ModDeployDir)' == ''">$(GameDir)\Mods\$(MSBuildProjectName)</ModDeployDir>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsSmileMod)' == 'true'">
+    <Reference Include="Smile" HintPath="$(MSBuildThisFileDirectory)src\Smile\bin\$(Configuration)\Smile.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="DeployMod" AfterTargets="Build" Condition="'$(IsSmileMod)' == 'true' And '$(Deploy)' == 'true'">
+    <ItemGroup>
+      <ModFiles Include="$(MSBuildProjectDirectory)\mod.json" />
+      <ModFiles Include="$(TargetPath)" />
+      <ModFiles Include="$(OutDir)$(AssemblyName).pdb" Condition="Exists('$(OutDir)$(AssemblyName).pdb')" />
+      <ModFiles Include="$(MSBuildProjectDirectory)\preview.png;$(MSBuildProjectDirectory)\README.md;$(MSBuildProjectDirectory)\CHANGELOG.md" />
+      <ModAssets Include="$(MSBuildProjectDirectory)\assets\**\*" />
+      <ModScreenshots Include="$(MSBuildProjectDirectory)\screenshots\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ModFiles->Exists())" DestinationFolder="$(ModDeployDir)" />
+    <Copy SourceFiles="@(ModAssets)" DestinationFiles="@(ModAssets->'$(ModDeployDir)\assets\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ModScreenshots)" DestinationFiles="@(ModScreenshots->'$(ModDeployDir)\screenshots\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

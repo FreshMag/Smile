@@ -1,0 +1,63 @@
+<Project>
+  <!--
+    Impostazioni condivise da loader e mod.
+    Per usare un'altra cartella di gioco: crea local.props accanto a questo file con
+      <Project><PropertyGroup><GameDir>D:\...\Boomerang Fu</GameDir></PropertyGroup></Project>
+    oppure imposta la variabile d'ambiente BOOMERANGFU_DIR.
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)local.props" Condition="Exists('$(MSBuildThisFileDirectory)local.props')" />
+
+  <Import Project="$(MSBuildThisFileDirectory)Version.props" />
+
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">$(BOOMERANGFU_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Boomerang Fu</GameDir>
+    <GameManaged>$(GameDir)\Boomerang Fu_Data\Managed</GameManaged>
+    <!-- Senza il gioco (GitHub Actions, oppure con -p:SenzaGioco=true) si compila con i nomi e le firme in "riferimenti". -->
+    <SenzaGioco Condition="'$(SenzaGioco)' == '' And !Exists('$(GameManaged)\Assembly-CSharp.dll')">true</SenzaGioco>
+    <GameManaged Condition="'$(SenzaGioco)' == 'true'">$(MSBuildThisFileDirectory)riferimenti</GameManaged>
+    <!-- Le librerie di BepInEx si prendono dalla copia del progetto, scaricata da "smile prepara". -->
+    <BepInExDir>$(MSBuildThisFileDirectory).tools\bepinex\5.4.23.6</BepInExDir>
+    <BepInExCore>$(BepInExDir)\BepInEx\core</BepInExCore>
+    <BepInExCore Condition="!Exists('$(BepInExCore)')">$(GameDir)\BepInEx\core</BepInExCore>
+
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Richiesto dal "publicizer": permette di usare i membri privati del gioco come fossero pubblici. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DebugType>portable</DebugType>
+    <!-- Nei file distribuiti non restano i percorsi di questo computer. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/smile/</PathMap>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NuGetAudit>false</NuGetAudit>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Assembly del gioco (con membri privati accessibili) e librerie usate dal gioco -->
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(GameManaged)\Assembly-CSharp.dll" Publicize="true" Private="false" />
+    <Reference Include="Assembly-CSharp-firstpass" HintPath="$(GameManaged)\Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="Rewired_Core" HintPath="$(GameManaged)\Rewired_Core.dll" Private="false" />
+    <Reference Include="FMODUnity" HintPath="$(GameManaged)\FMODUnity.dll" Private="false" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(GameManaged)\Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="DOTween" HintPath="$(GameManaged)\DOTween.dll" Private="false" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(GameManaged)\Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="AstarPathfindingProject" Condition="Exists('$(GameManaged)\AstarPathfindingProject.dll')" HintPath="$(GameManaged)\AstarPathfindingProject.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(GameManaged)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(GameManaged)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(GameManaged)\UnityEngine.*Module.dll" Private="false" />
+    <Reference Include="BepInEx" HintPath="$(BepInExCore)\BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(BepInExCore)\0Harmony.dll" Private="false" />
+    <Reference Include="Mono.Cecil" HintPath="$(BepInExCore)\Mono.Cecil.dll" Private="false" />
+  </ItemGroup>
+</Project>

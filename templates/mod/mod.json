@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "__ID__",
+  "name": "__NOME__",
+  "version": "1.0.0",
+  "author": "__AUTORE__",
+  "description": "Descrizione mostrata nel menu Mods.",
+  "assembly": "__CLASSE__.dll",
+  "minSmileVersion": "1.1.0",
+  "tags": [],
+  "gameVersion": "1.4.2"
+}

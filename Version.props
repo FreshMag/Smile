@@ -1,0 +1,6 @@
+<Project>
+  <!-- Versione di Smile e di SmileModManager. La aggiorna semantic-release a ogni rilascio: non cambiarla a mano. -->
+  <PropertyGroup>
+    <SmileVersion>1.1.0</SmileVersion>
+  </PropertyGroup>
+</Project>
