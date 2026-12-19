@@ -1,0 +1,18 @@
+# Codice decompilato, strumenti scaricati e copie di sicurezza: non vanno pubblicati.
+.reference/
+.tools/
+backup/
+
+# File prodotti
+bin/
+obj/
+dist/
+node_modules/
+
+# Impostazioni di questo computer
+local.props
+.vs/
+.vscode/
+.idea/
+*.user
+.claude/settings.local.json

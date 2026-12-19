@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.blend binary
+*.dll binary
+*.ico binary
+*.png binary
+*.wav binary
+*.obj text
+riferimenti/ELENCO.txt linguist-generated
+CHANGELOG.md linguist-generated
