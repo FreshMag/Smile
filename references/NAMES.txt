@@ -61,6 +61,33 @@ PlayerInput
 RewiredController
   rewiredPlayer
 Camera3D
+CharacterType
+  value__
+  None
+  Eggplant
+  Avocado
+  Banana
+  Milk
+  Watermelon
+  Donut
+  Coffee
+  PaddlePop
+  Bacon
+  Bread
+  Carrot
+  Sushi
+  Burger
+  HotSauce
+  Ramen
+  Pineapple
+  BubbleTea
+  Chips
+  Chocolate
+  Jelly
+  Grapes
+  SaltAndPepper
+  Fish
+  Coconut
 HatType
   value__
   None
@@ -102,11 +129,14 @@ HatType
   Horns
   BatWings
 Hat
+  hatType
   hatPrefab
+  dlcID
 Character
   Color
   BodyMatNormal
   IsBurnt
+  characterType
   colorableBits
   _bodyMatNormal
   leftHandJoint
@@ -156,10 +186,15 @@ DataManager
   unlockedItemsFilename
 GameManager
   gameState
+  characters
+  hatLibrary
   players
   powerupPrefab
   spawnedPowerups
+  IsCharacterUnlocked
+  IsCharacterInDLC
   GetHat
+  CanCharacterWearHat
   EndRound
 GameManager/GameState
   value__
@@ -193,6 +228,7 @@ SettingsManager
   MatchSettings
   matchType
   teamMatch
+  UnlockedItems
 SettingsManager/MatchType
   value__
   DeathMatch
@@ -204,6 +240,20 @@ GameOptions
   musicVolume
 MatchSettings
   includeTutorial
+UnlockedCharacterHats
+  characterType
+  unlockedHats
+  lastSelectedHat
+  .ctor
+UnlockedItems
+  unlockedCharacterHats
+  unlockedCharacters
+DownloadableContentID
+  value__
+  None
+  FreshFlavorsPack
+  JustDessertsPack
+  StreetFoodPack
 AlertBar
   currentAlert
   text

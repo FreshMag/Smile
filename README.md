@@ -61,6 +61,7 @@ To remove everything, delete `BepInEx`, `Mods`, `winhttp.dll`, `doorstop_config.
 ## Included mods
 
 - **Sprint**: run 1.5 times faster while holding **Space** (keyboard 1), **Left Shift** (keyboard 2) or the **left stick** (gamepad). It has no effect while you aim or recall the boomerang.
+- **Unlock Everything**: all characters and hats, without playing to unlock them. Your save keeps your real progress, so turning the mod off takes you back to it. Content from a DLC still needs that DLC.
 - **Examples**: the "Giant" power-up, the "Crown hunt" mode and some settings menus. It is meant for people who want to make mods, and is off when you first import it.
 
 ## In the game

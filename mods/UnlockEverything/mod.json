@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "pesco.unlockeverything",
+  "name": "Unlock Everything",
+  "version": "1.0.0",
+  "author": "pesco",
+  "description": "All characters and hats, right away.",
+  "assembly": "UnlockEverything.dll",
+  "minSmileVersion": "1.0.0",
+  "tags": [
+    "characters",
+    "hats"
+  ],
+  "gameVersion": "1.4.2"
+}
