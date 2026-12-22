@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.0](https://github.com/FreshMag/Smile/compare/v1.3.0...v1.4.0) (2026-12-22)
+
+### Features
+
+* Unlock Everything mod ([e1607c7](https://github.com/FreshMag/Smile/commit/e1607c750bcaf348c318968ca35dfe354127654b))
+
 ## [1.3.0](https://github.com/FreshMag/Smile/compare/v1.2.0...v1.3.0) (2026-12-19)
 
 ### Features
